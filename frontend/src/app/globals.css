@@ -1,8 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  --font-noto-serif-bengali: 'Noto Serif Bengali';
+  --font-hind-siliguri: 'Hind Siliguri';
+  --font-noto-sans-bengali: 'Noto Sans Bengali';
+  --font-mono: 'JetBrains Mono';
   --font-bangla: var(--font-noto-serif-bengali), serif;
   --background: #f6f1e7;
   --surface-inset: #f2ece0;

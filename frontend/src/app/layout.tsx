@@ -1,41 +1,7 @@
 import type { Metadata } from 'next';
-import {
-  Hind_Siliguri,
-  JetBrains_Mono,
-  Noto_Sans_Bengali,
-  Noto_Serif_Bengali,
-} from 'next/font/google';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { AppProvider } from '@/context/AppContext';
 import './globals.css';
-
-const notoSerifBengali = Noto_Serif_Bengali({
-  subsets: ['bengali', 'latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-noto-serif-bengali',
-  display: 'swap',
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ['bengali', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-hind-siliguri',
-  display: 'swap',
-});
-
-const notoSansBengali = Noto_Sans_Bengali({
-  subsets: ['bengali', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-noto-sans-bengali',
-  display: 'swap',
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'ExamPrep — ডিপ্লোমা স্টাডি ও প্রস্তুতি হাব',
@@ -49,11 +15,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="bn"
-      className={`${notoSerifBengali.variable} ${hindSiliguri.variable} ${notoSansBengali.variable} ${jetBrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="bn" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-screen antialiased selection:bg-[#b3322b]/15 selection:text-[var(--ink)]">
         <AppProvider>
           <SiteHeader />
