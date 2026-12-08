@@ -1,0 +1,497 @@
+import mongoose from 'mongoose';
+import { config } from '../app/config/index.js';
+import { Chapter } from '../app/modules/chapter/chapter.model.js';
+import { Note } from '../app/modules/note/note.model.js';
+import { Question } from '../app/modules/question/question.model.js';
+import { Semester } from '../app/modules/semester/semester.model.js';
+import { Subject } from '../app/modules/subject/subject.model.js';
+import { User } from '../app/modules/user/user.model.js';
+import { dbmsCh1Questions } from './data/dbms-ch1.js';
+import { dbmsCh2Questions } from './data/dbms-ch2.js';
+import { dbmsCh3Questions } from './data/dbms-ch3.js';
+import { dbmsCh4Questions } from './data/dbms-ch4.js';
+import { dbmsCh5Questions } from './data/dbms-ch5.js';
+import { mcCh1Questions } from './data/microcontroller-ch1.js';
+import { mcCh2Questions } from './data/microcontroller-ch2.js';
+import { mcCh3Questions } from './data/microcontroller-ch3.js';
+import { mcCh4Questions } from './data/microcontroller-ch4.js';
+import { mcCh5Questions } from './data/microcontroller-ch5.js';
+import { ch1Questions, SeedQuestionItem } from './data/networking-ch1.js';
+import { ch2Questions } from './data/networking-ch2.js';
+import { ch3Questions } from './data/networking-ch3.js';
+import { ch4Questions } from './data/networking-ch4.js';
+import { ch5Questions } from './data/networking-ch5.js';
+
+const subjectsSeed = [
+  {
+    code: '28562',
+    name: 'কম্পিউটার নেটওয়ার্কিং',
+    englishName: 'Computer Networking',
+    slug: 'computer-networking',
+    teacher: 'M A A Wadut Chowdhury',
+    theoryCredits: 4,
+    practicalCredits: 2,
+    description:
+      'অধ্যায় ১–৫: নেটওয়ার্কের ভিত্তি, টপোলজি, ওএসআই মডেল, প্রটোকল ও ফিজিক্যাল/ডাটা লিংক লেয়ার।',
+    hasContent: true,
+    order: 1,
+  },
+  {
+    code: '28561',
+    name: 'ডাটাবেজ ম্যানেজমেন্ট সিস্টেম',
+    englishName: 'Database Management System',
+    slug: 'database-management-system',
+    teacher: 'Jobayer Ahmed (JA)',
+    theoryCredits: 3,
+    practicalCredits: 2,
+    description:
+      'অধ্যায় ১–৫: ডাটাবেস প্রাথমিক ধারণা, ভাষা ও DBA, ডাটা মডেল ও E-R ডায়াগ্রাম, রিলেশনাল অ্যালজেবরা এবং SQL।',
+    hasContent: true,
+    order: 2,
+  },
+  {
+    code: '28564',
+    name: 'মাইক্রোকন্ট্রোলার',
+    englishName: 'Microcontroller',
+    slug: 'microcontroller',
+    teacher: 'Sherjunul Islam (SI)',
+    theoryCredits: 3,
+    practicalCredits: 2,
+    description:
+      'অধ্যায় ১–৫: মাইক্রোকন্ট্রোলার পরিচিতি, PIC সিরিজ ও Watchdog Timer, এমবেডেড ডেভেলপমেন্ট টুলস, টাইমার/কাউন্টার এবং ইন্টারাপ্ট।',
+    hasContent: true,
+    order: 3,
+  },
+  {
+    code: '28563',
+    name: 'সেন্সর ও আইওটি সিস্টেম',
+    englishName: 'Sensor & IoT System',
+    slug: 'sensor-and-iot-system',
+    teacher: 'Mohosina Akter Biva (MAB)',
+    theoryCredits: 4,
+    practicalCredits: 2,
+    description: 'স্মার্ট সেন্সর, অ্যাকচুয়েটর এবং ইন্টারনেট অব থিংস সিস্টেম।',
+    hasContent: false,
+    order: 4,
+  },
+  {
+    code: '28565',
+    name: 'সার্ভেইল্যান্স সিকিউরিটি',
+    englishName: 'Surveillance Security',
+    slug: 'surveillance-security',
+    teacher: 'Adrita Sarker (AS)',
+    theoryCredits: 2,
+    practicalCredits: 2,
+    description: 'সিসিটিভি, অ্যাক্সেস কন্ট্রোল এবং আধুনিক নিরাপত্তা ব্যবস্থা।',
+    hasContent: false,
+    order: 5,
+  },
+  {
+    code: '28566',
+    name: 'ওয়েব ডেভেলপমেন্ট প্রজেক্ট',
+    englishName: 'Web Development Project',
+    slug: 'web-development-project',
+    teacher: 'Mohosina Akter Biva (MAB)',
+    theoryCredits: 0,
+    practicalCredits: 4,
+    description: 'প্র্যাকটিক্যাল-ভিত্তিক ফুল-স্ট্যাক ওয়েব প্রজেক্ট ও ডকুমেন্টেশন।',
+    hasContent: false,
+    order: 6,
+  },
+  {
+    code: '25851',
+    name: 'প্রিন্সিপাল অব মার্কেটিং',
+    englishName: 'Principle of Marketing',
+    slug: 'principle-of-marketing',
+    teacher: 'Sudesna Saha (SS)',
+    theoryCredits: 2,
+    practicalCredits: 0,
+    description: 'মার্কেটিংয়ের মৌলিক নীতিমালা, বাজার বিশ্লেষণ ও কৌশল।',
+    hasContent: false,
+    order: 7,
+  },
+  {
+    code: '25852',
+    name: 'ইন্ডাস্ট্রিয়াল ম্যানেজমেন্ট',
+    englishName: 'Industrial Management',
+    slug: 'industrial-management',
+    teacher: 'Sudesna Saha (SS)',
+    theoryCredits: 2,
+    practicalCredits: 0,
+    description: 'শিল্প ব্যবস্থাপনা, উৎপাদন পরিকল্পনা ও মান নিয়ন্ত্রণ।',
+    hasContent: false,
+    order: 8,
+  },
+];
+
+interface ChapterSeedItem {
+  chapterNumber: number;
+  title: string;
+  englishTitle: string;
+  summary: string;
+  visualKey: string;
+  audioUrl?: string;
+  videoUrl?: string;
+  mediaNote?: string;
+  questions: SeedQuestionItem[];
+}
+
+const networkingChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'কম্পিউটার নেটওয়ার্ক',
+    englishTitle: 'Computer Network Fundamentals',
+    summary:
+      'কম্পিউটার নেটওয়ার্কের সংজ্ঞা, মৌলিক উপাদান, পিয়ার-টু-পিয়ার বনাম ক্লায়েন্ট-সার্ভার এবং LAN, MAN ও WAN-এর তুলনা।',
+    visualKey: 'lan-man-wan',
+    audioUrl: '/uploads/media/networking/audio/chapter_1.m4a',
+    videoUrl: '/uploads/media/networking/video/chapter_1.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: ch1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'নেটওয়ার্ক টপোলজি',
+    englishTitle: 'Network Topology',
+    summary:
+      'ফিজিক্যাল ও লজিক্যাল টপোলজি, বাস-স্টার-রিং-মেশ-ট্রি-হাইব্রিড টপোলজি, টোকেন, পয়েন্ট-টু-পয়েন্ট বনাম মাল্টিপয়েন্ট এবং টপোলজি নির্বাচনের বিষয়সমূহ।',
+    visualKey: 'topology-lab',
+    audioUrl: '/uploads/media/networking/audio/chapter_2.m4a',
+    videoUrl: '/uploads/media/networking/video/chapter_2.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: ch2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'ওএসআই (OSI) মডেল',
+    englishTitle: 'The OSI Reference Model',
+    summary:
+      'আন্তর্জাতিক স্ট্যান্ডার্ড সংস্থাসমূহ (ISO, IEEE, IETF), DoD মডেল, OSI বনাম DoD তুলনা এবং OSI-এর ৭টি স্তরের পূর্ণাঙ্গ কার্যাবলি।',
+    visualKey: 'osi-lab',
+    audioUrl: '/uploads/media/networking/audio/chapter_3.m4a',
+    videoUrl: '/uploads/media/networking/video/chapter_3.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: ch3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'কমিউনিকেশন এবং নেটওয়ার্ক প্রটোকল',
+    englishTitle: 'Communication & Network Protocols',
+    summary:
+      'প্রটোকলের সংজ্ঞা, Syntax-Semantics-Timing, প্রটোকলের ১০টি ফাংশন, TCP/IP ৪-স্তরের আর্কিটেকচার এবং OSI বনাম TCP/IP সম্পর্ক।',
+    visualKey: 'tcpip-lab',
+    audioUrl: '/uploads/media/networking/audio/chapter_4.m4a',
+    videoUrl: '/uploads/media/networking/video/chapter_4.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: ch4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'ফিজিক্যাল লেয়ার এবং ডাটা লিংক লেয়ার',
+    englishTitle: 'Physical Layer & Data Link Layer',
+    summary:
+      'ফিজিক্যাল লেয়ারের অপারেশন, ডাটা লিংক লেয়ারের অবস্থান, Frame ও Flow Control, LLC ও MAC সাব-লেয়ার, ATM মডেল এবং Ethernet (10Base5/2/T/FL)।',
+    visualKey: 'physical-datalink-lab',
+    audioUrl: '/uploads/media/networking/audio/chapter_5.m4a',
+    videoUrl: '/uploads/media/networking/video/chapter_5.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: ch5Questions,
+  },
+];
+
+const dbmsChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'ডাটাবেস সিস্টেমের প্রাথমিক ধারণা',
+    englishTitle: 'Introduction to Database System',
+    summary:
+      'ডাটাবেস, DBMS, স্কিমা ও অ্যাবস্ট্রাকশন, কনভেনশনাল ফাইল প্রসেসিং সিস্টেমের অসুবিধা ও DBMS-এর সাথে পার্থক্য এবং প্রয়োগক্ষেত্র।',
+    visualKey: 'dbms-abstraction-lab',
+    audioUrl: '/uploads/media/dbms/audio/chapter_1.m4a',
+    videoUrl: '/uploads/media/dbms/video/chapter_1.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: dbmsCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'ডাটাবেসের ভাষা, ব্যবহারকারী, ম্যানেজার ও অ্যাডমিনিস্ট্রেটর',
+    englishTitle: 'Database Languages, Users, Manager & DBA',
+    summary:
+      'DDL ও DML-এর পার্থক্য ও অপারেশন, ডাটা ডিকশনারি, ডাটাবেস অ্যাডমিনিস্ট্রেটর (DBA)-এর কার্যাবলি এবং DBMS-এর ফাংশনাল কম্পোনেন্টস।',
+    visualKey: 'dbms-language-arch-lab',
+    audioUrl: '/uploads/media/dbms/audio/chapter_2.m4a',
+    videoUrl: '/uploads/media/dbms/video/chapter_2.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: dbmsCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'ডাটা মডেল ও ই-আর (E-R) ডায়াগ্রাম',
+    englishTitle: 'Data Models & E-R Diagram',
+    summary:
+      'প্রাইমারি ও ফরেন কী, এনটিটি ও অ্যাট্রিবিউট, স্ট্রং বনাম উইক এনটিটি, E-R সিম্বল, ম্যাপিং কার্ডিনালিটি এবং E-R থেকে টেবিল রূপান্তর।',
+    visualKey: 'er-cardinality-lab',
+    audioUrl: '/uploads/media/dbms/audio/chapter_3.m4a',
+    videoUrl: '/uploads/media/dbms/video/chapter_3.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: dbmsCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'রিলেশনাল ডাটাবেস কুয়েরি ল্যাংগুয়েজ',
+    englishTitle: 'Relational Database Query Languages',
+    summary:
+      'রিলেশনাল ডাটা মডেল, রিলেশনাল অ্যালজেবরার ইউনারি ও বাইনারি অপারেশন (Select, Project, Union, Difference, Product, Rename) এবং SQL-QBE-Datalog।',
+    visualKey: 'relational-algebra-lab',
+    questions: dbmsCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'SQL এবং PL/SQL',
+    englishTitle: 'Structured Query Language (SQL & PL/SQL)',
+    summary:
+      'SQL-এর ক্লজ (SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY), অ্যাগ্রিগেট ফাংশন (COUNT, SUM, AVG, MIN, MAX), Set অপারেশন এবং DDL/DML কমান্ড।',
+    visualKey: 'sql-playground-lab',
+    questions: dbmsCh5Questions,
+  },
+];
+
+const microcontrollerChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'মাইক্রোকন্ট্রোলার পরিচিতি',
+    englishTitle: 'Introduction to Microcontroller',
+    summary:
+      'Embedded System ও Microcontroller-এর ধারণা, ব্যবহার, CISC বনাম RISC, Microprocessor বনাম Microcontroller পার্থক্য, শ্রেণিবিভাগ এবং ব্লক ডায়াগ্রাম।',
+    visualKey: 'mc-basics-lab',
+    audioUrl: '/uploads/media/microcontroller/audio/chapter_1.m4a',
+    videoUrl: '/uploads/media/microcontroller/video/chapter_1.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: mcCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'PIC সিরিজ মাইক্রোকন্ট্রোলার',
+    englishTitle: 'PIC Series Microcontroller',
+    summary:
+      'PIC মাইক্রোকন্ট্রোলারের পরিচিতি ও প্রকারভেদ, PWRT ও OST, PIC16F877A পিন ডায়াগ্রাম, বিভিন্ন ইন্টারাপ্ট সোর্স এবং Watchdog Timer অপারেশন।',
+    visualKey: 'pic-mcu-lab',
+    audioUrl: '/uploads/media/microcontroller/audio/chapter_2.m4a',
+    videoUrl: '/uploads/media/microcontroller/video/chapter_2.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: mcCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'এমবেডেড সিস্টেম ডেভেলপমেন্ট ও টুলস',
+    englishTitle: 'Embedded System Development & Tools',
+    summary:
+      'ESDLC-এর ৭ ধাপ, সফটওয়্যার ও হার্ডওয়্যার ডেভেলপমেন্ট টুলস (IDE, Linker, Emulator) এবং এমবেডেড সফটওয়্যার বিল্ড প্রক্রিয়া।',
+    visualKey: 'embedded-lifecycle-lab',
+    audioUrl: '/uploads/media/microcontroller/audio/chapter_3.m4a',
+    videoUrl: '/uploads/media/microcontroller/video/chapter_3.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: mcCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'টাইমার/কাউন্টার প্রোগ্রামিং',
+    englishTitle: 'Timer / Counter Programming',
+    summary:
+      'মাইক্রোকন্ট্রোলারে টাইমার ও কাউন্টারের কাজ, টাইমারের ব্লক ডায়াগ্রাম ও মূল উপাদান, PIC16F877A-এর Timer0/1/2 এবং Timer0 ব্যবহার করে ১ সেকেন্ড ডিলে প্রোগ্রাম।',
+    visualKey: 'timer-counter-lab',
+    audioUrl: '/uploads/media/microcontroller/audio/chapter_4.m4a',
+    videoUrl: '/uploads/media/microcontroller/video/chapter_4.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: mcCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'মাইক্রোকন্ট্রোলার ইন্টারাপ্ট',
+    englishTitle: 'Microcontroller Interrupts',
+    summary:
+      'ইন্টারাপ্ট ও ISR-এর সংজ্ঞা, ইন্টারাপ্ট প্রায়োরিটি, ইন্টারাপ্ট Enable ও Disable করার প্রক্রিয়া (AVR/ARM উদাহরণসহ) এবং ইন্টারাপ্ট সম্পাদনের ৯টি ধাপ।',
+    visualKey: 'interrupt-isr-lab',
+    audioUrl: '/uploads/media/microcontroller/audio/chapter_5.m4a',
+    videoUrl: '/uploads/media/microcontroller/video/chapter_5.mp4',
+    mediaNote: 'বইয়ের অতিরিক্ত কনটেক্সটসহ',
+    questions: mcCh5Questions,
+  },
+];
+
+async function seedSubjectChaptersAndQuestions(
+  subjectId: mongoose.Types.ObjectId,
+  chaptersSeed: ChapterSeedItem[],
+) {
+  let processed = 0;
+  for (const chSeed of chaptersSeed) {
+    const chapterDoc = await Chapter.findOneAndUpdate(
+      { subjectId, chapterNumber: chSeed.chapterNumber },
+      {
+        $set: {
+          subjectId,
+          chapterNumber: chSeed.chapterNumber,
+          title: chSeed.title,
+          englishTitle: chSeed.englishTitle,
+          summary: chSeed.summary,
+          audioUrl: chSeed.audioUrl,
+          videoUrl: chSeed.videoUrl,
+          mediaNote: chSeed.mediaNote,
+          visualKey: chSeed.visualKey,
+          order: chSeed.chapterNumber,
+        },
+      },
+      { upsert: true, new: true },
+    );
+
+    // Build expected keys for idempotent cleanup of stale questions if any were removed
+    const validKeys = chSeed.questions.map((q) => `${q.category}::${q.bookQuestionNo}`);
+    const existingForChapter = await Question.find({ chapterId: chapterDoc._id }).select(
+      '_id category bookQuestionNo',
+    );
+    for (const ex of existingForChapter) {
+      if (!validKeys.includes(`${ex.category}::${ex.bookQuestionNo}`)) {
+        await Question.findByIdAndDelete(ex._id);
+      }
+    }
+
+    for (const q of chSeed.questions) {
+      await Question.findOneAndUpdate(
+        {
+          chapterId: chapterDoc._id,
+          category: q.category,
+          bookQuestionNo: q.bookQuestionNo,
+        },
+        {
+          $set: {
+            chapterId: chapterDoc._id,
+            subjectId,
+            bookQuestionNo: q.bookQuestionNo,
+            category: q.category,
+            questionText: q.questionText,
+            alternativeQuestions: q.alternativeQuestions,
+            answerType: q.answerType,
+            answerText: q.answerText,
+            answerTable: q.answerTable,
+            answerPoints: q.answerPoints,
+            examTip: q.examTip,
+            diagramKey: q.diagramKey,
+            visualKey: q.visualKey,
+            easySummary: q.easySummary,
+            keyLines: q.keyLines,
+            isImportant: q.isImportant,
+            pageRef: q.pageRef,
+            order: q.order,
+          },
+        },
+        { upsert: true, new: true },
+      );
+      processed++;
+    }
+  }
+  return processed;
+}
+
+async function runSeed() {
+  try {
+    await mongoose.connect(config.databaseUrl);
+    console.log('Connected to MongoDB for seeding...');
+
+    // 1. Default Super Admin
+    let adminUser = await User.findOne({ username: config.superAdminUsername });
+    if (!adminUser) {
+      adminUser = await User.create({
+        username: config.superAdminUsername,
+        password: config.superAdminPassword,
+        role: 'super_admin',
+        displayName: 'Super Admin',
+        isActive: true,
+      });
+      console.log(`Created super_admin "${adminUser.username}"`);
+    } else {
+      console.log(`Super admin "${adminUser.username}" already exists`);
+    }
+
+    // 2. 6th Semester
+    const semester = await Semester.findOneAndUpdate(
+      { slug: '6th-semester' },
+      {
+        $set: {
+          number: 6,
+          name: '৬ষ্ঠ সেমিস্টার',
+          englishName: '6th Semester',
+          department: 'CST',
+          slug: '6th-semester',
+          isActive: true,
+          order: 6,
+        },
+      },
+      { upsert: true, new: true },
+    );
+
+    // 3. All 8 CST 6th Semester Subjects
+    const subjectMap = new Map<string, mongoose.Types.ObjectId>();
+    for (const sub of subjectsSeed) {
+      const doc = await Subject.findOneAndUpdate(
+        { slug: sub.slug },
+        { $set: { semesterId: semester._id, ...sub } },
+        { upsert: true, new: true },
+      );
+      subjectMap.set(sub.slug, doc._id);
+    }
+
+    const networkingSubjectId = subjectMap.get('computer-networking');
+    const dbmsSubjectId = subjectMap.get('database-management-system');
+    const microcontrollerSubjectId = subjectMap.get('microcontroller');
+    if (!networkingSubjectId || !dbmsSubjectId || !microcontrollerSubjectId) {
+      throw new Error('Failed to upsert Computer Networking, DBMS, or Microcontroller subject');
+    }
+
+    // 4. Initial Global Note
+    const existingGlobalNotes = await Note.countDocuments({
+      semesterId: semester._id,
+      subjectId: null,
+    });
+    if (existingGlobalNotes === 0) {
+      await Note.create({
+        semesterId: semester._id,
+        subjectId: null,
+        title: '৬ষ্ঠ সেমিস্টার প্রস্তুতি নির্দেশনা (CST)',
+        content:
+          'কম্পিউটার নেটওয়ার্কিং (২৮৫৬২), ডাটাবেজ ম্যানেজমেন্ট সিস্টেম (২৮৫৬১) ও মাইক্রোকন্ট্রোলার (২৮৫৬৪)-এর অধ্যায় ১ থেকে ৫ পর্যন্ত শিক্ষকের নির্বাচিত প্রশ্ন, সহজ সারসংক্ষেপ, মনে রাখার মূল লাইন এবং ইন্টারেক্টিভ ভিজ্যুয়াল ল্যাব এখানে সাজানো আছে।',
+        isPinned: true,
+        createdBy: adminUser._id,
+      });
+    }
+
+    // 5. Seed Networking, DBMS & Microcontroller Chapters 1–5
+    await seedSubjectChaptersAndQuestions(networkingSubjectId, networkingChaptersSeed);
+    await seedSubjectChaptersAndQuestions(dbmsSubjectId, dbmsChaptersSeed);
+    await seedSubjectChaptersAndQuestions(microcontrollerSubjectId, microcontrollerChaptersSeed);
+
+    const logSubjectCounts = async (label: string, sId: mongoose.Types.ObjectId) => {
+      const total = await Question.countDocuments({ subjectId: sId });
+      const small = await Question.countDocuments({ subjectId: sId, category: 'small' });
+      const medium = await Question.countDocuments({ subjectId: sId, category: 'medium' });
+      const large = await Question.countDocuments({ subjectId: sId, category: 'large' });
+      const chapters = await Chapter.countDocuments({ subjectId: sId });
+      console.log(
+        `- ${label}: ${chapters} chapters | ${total} questions (Small: ${small}, Medium: ${medium}, Large: ${large})`,
+      );
+    };
+
+    console.log('Seed complete!');
+    console.log(`- Subjects: ${await Subject.countDocuments({ semesterId: semester._id })}`);
+    await logSubjectCounts('Computer Networking (28562)', networkingSubjectId);
+    await logSubjectCounts('Database Management System (28561)', dbmsSubjectId);
+    await logSubjectCounts('Microcontroller (28564)', microcontrollerSubjectId);
+    console.log(`- Total DB Questions: ${await Question.countDocuments()}`);
+  } catch (err) {
+    console.error('Seed failed:', err);
+    process.exit(1);
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+runSeed();

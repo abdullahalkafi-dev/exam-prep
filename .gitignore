@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local practical & chapter media uploads (synced directly to VPS, keep folder structure)
+backend/uploads/practicals/*
+!backend/uploads/practicals/.gitkeep
+backend/uploads/media/*
+!backend/uploads/media/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "name": "exam-prep-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-command launcher for ExamPrep separated backend and frontend",
+  "scripts": {
+    "install:all": "node scripts/run-all.mjs install",
+    "dev": "node scripts/run-all.mjs dev",
+    "build": "node scripts/run-all.mjs build",
+    "start": "node scripts/run-all.mjs start",
+    "seed": "node scripts/run-all.mjs seed"
+  }
+}

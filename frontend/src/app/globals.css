@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-bangla: var(--font-noto-serif-bengali), serif;
+  --background: #f6f1e7;
+  --surface-inset: #f2ece0;
+  --card: #fffdf9;
+  --border: #e2dacb;
+  --ink: #1b1f3b;
+  --ink-muted: #52556e;
+  --header-bg: #1f2659;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --accent: #b3322b;
+  --teal: #0f766e;
+  --ochre: #b07806;
+  --stage-bg: #1b2559;
+}
+
+html.dark {
+  --background: #131210;
+  --surface-inset: #1e1c18;
+  --card: #181613;
+  --border: #2e2a23;
+  --ink: #ebe4d6;
+  --ink-muted: #a39b8d;
+  --header-bg: #151b3d;
+  --primary: #14b8a6;
+  --primary-foreground: #091514;
+  --accent: #d65a52;
+  --teal: #2dd4bf;
+  --ochre: #eab308;
+  --stage-bg: #131a3a;
+}
+
+body {
+  font-family: var(--font-bangla), Georgia, serif;
+  background-color: var(--background);
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.85;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.en-sub {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.figure-frame {
+  position: relative;
+}
+
+.figure-frame::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed rgba(179, 50, 43, 0.18);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+html.dark .figure-frame::before {
+  border-color: rgba(235, 228, 214, 0.12);
+}
+
+.callout-summary {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--teal);
+}
+
+.callout-keylines {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ochre);
+}
+
+.book-answer-block {
+  border-left: 3px solid var(--header-bg);
+}
+
+html.dark .book-answer-block {
+  border-left-color: #6b82c9;
+}
+
+html[data-reading-mode='true'] .reading-hide {
+  display: none !important;
+}
+
+html[data-reading-mode='true'] .reading-container {
+  max-width: 880px !important;
+  padding-top: 2rem;
+  padding-bottom: 4.5rem;
+}
+
+html[data-reading-mode='true'] .bangla-prose {
+  font-size: 1.3125rem;
+  line-height: 1.92;
+}
+
+@keyframes signalDash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.signal-flow {
+  stroke-dasharray: 6 10;
+  animation: signalDash 1.5s linear infinite;
+}
