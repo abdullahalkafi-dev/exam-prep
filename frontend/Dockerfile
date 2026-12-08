@@ -1,6 +1,6 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
 ARG NEXT_PUBLIC_API_URL=https://examprep.joura.info/api/v1
 ARG NEXT_PUBLIC_BACKEND_ORIGIN=https://examprep.joura.info
@@ -20,7 +20,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
 COPY package.json pnpm-lock.yaml next.config.ts ./
 RUN pnpm install --prod --frozen-lockfile
