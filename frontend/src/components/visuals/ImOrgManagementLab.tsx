@@ -7,9 +7,10 @@ type TMgmtTab = '6m-posdcorb' | 'levels' | 'trio';
 
 const ORG_INFO: Record<
   TOrgType,
-  { name: string; subtitle: string; summary: string; bestFor: string }
+  { shortLabel: string; name: string; subtitle: string; summary: string; bestFor: string }
 > = {
   line: {
+    shortLabel: 'সরলরৈখিক',
     name: 'সরলরৈখিক সংগঠন (Line)',
     subtitle: 'সোজা উপর-নিচ আদেশ প্রবাহ',
     summary:
@@ -17,6 +18,7 @@ const ORG_INFO: Record<
     bestFor: 'ছোট ও মাঝারি প্রতিষ্ঠান',
   },
   'line-staff': {
+    shortLabel: 'সরলরৈখিক ও উপদেষ্টা',
     name: 'সরলরৈখিক ও উপদেষ্টা (Line & Staff)',
     subtitle: 'নির্বাহী + বিশেষজ্ঞ উপদেষ্টা (ড্যাশড লাইন)',
     summary:
@@ -24,6 +26,7 @@ const ORG_INFO: Record<
     bestFor: 'বৃহদায়তন ও জটিল শিল্প প্রতিষ্ঠান',
   },
   functional: {
+    shortLabel: 'কার্যভিত্তিক',
     name: 'কার্যভিত্তিক সংগঠন (Functional)',
     subtitle: 'F. W. Taylor প্রবর্তিত বিশেষায়িত কাঠামো',
     summary:
@@ -31,6 +34,7 @@ const ORG_INFO: Record<
     bestFor: 'বিশেষায়িত কারিগরি ও বৃহৎ উৎপাদন কেন্দ্র',
   },
   committee: {
+    shortLabel: 'কমিটি',
     name: 'কমিটি সংগঠন (Committee)',
     subtitle: 'যৌথ সিদ্ধান্তের জন্য বিশেষ বোর্ড',
     summary:
@@ -71,7 +75,7 @@ export function ImOrgManagementLab({ chapter }: { chapter: 1 | 2 }) {
                     : 'border-border bg-background text-foreground hover:bg-surface-inset'
                 }`}
               >
-                {ORG_INFO[k].name.split(' ')[0]}
+                {ORG_INFO[k].shortLabel}
               </button>
             ))}
           </div>
