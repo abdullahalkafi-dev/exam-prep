@@ -11,6 +11,16 @@ import { dbmsCh2Questions } from './data/dbms-ch2.js';
 import { dbmsCh3Questions } from './data/dbms-ch3.js';
 import { dbmsCh4Questions } from './data/dbms-ch4.js';
 import { dbmsCh5Questions } from './data/dbms-ch5.js';
+import { imCh1Questions } from './data/industrial-ch1.js';
+import { imCh2Questions } from './data/industrial-ch2.js';
+import { imCh3Questions } from './data/industrial-ch3.js';
+import { imCh4Questions } from './data/industrial-ch4.js';
+import { imCh5Questions } from './data/industrial-ch5.js';
+import { imCh6Questions } from './data/industrial-ch6.js';
+import { imCh7Questions } from './data/industrial-ch7.js';
+import { imCh8Questions } from './data/industrial-ch8.js';
+import { imCh9Questions } from './data/industrial-ch9.js';
+import { imCh10Questions } from './data/industrial-ch10.js';
 import { mcCh1Questions } from './data/microcontroller-ch1.js';
 import { mcCh2Questions } from './data/microcontroller-ch2.js';
 import { mcCh3Questions } from './data/microcontroller-ch3.js';
@@ -118,8 +128,9 @@ const subjectsSeed = [
     teacher: 'Sudesna Saha (SS)',
     theoryCredits: 2,
     practicalCredits: 0,
-    description: 'শিল্প ব্যবস্থাপনা, উৎপাদন পরিকল্পনা ও মান নিয়ন্ত্রণ।',
-    hasContent: false,
+    description:
+      'অধ্যায় ১–১০: সংগঠন, ব্যবস্থাপনা, উৎপাদন ও উৎপাদনশীলতা, পরিকল্পনা, সাপ্লাই চেইন, HRM, নেতৃত্ব ও প্রেষণা, কর্ম বণ্টন এবং সিদ্ধান্ত গ্রহণ।',
+    hasContent: true,
     order: 8,
   },
 ];
@@ -319,6 +330,99 @@ const microcontrollerChaptersSeed: ChapterSeedItem[] = [
   },
 ];
 
+const industrialChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'সংগঠনের মৌলিক বিষয়',
+    englishTitle: 'Fundamentals of Organization',
+    summary:
+      'সংগঠন কাঠামো, সংগঠন চার্ট, সরলরৈখিক বনাম সরলরৈখিক ও উপদেষ্টা সংগঠন, কার্যভিত্তিক সংগঠন, কর্তৃত্ব-দায়িত্বের সমতা এবং তত্ত্বাবধান পরিসর।',
+    visualKey: 'im-org-lab',
+    questions: imCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'ব্যবস্থাপনার মৌলিক বিষয়',
+    englishTitle: 'Fundamentals of Management',
+    summary:
+      'শিল্প ব্যবস্থাপনা, 6M উপাদান, POSDCORB, হেনরি ফেয়লের ১৪ নীতি, ব্যবস্থাপনার ৩টি স্তর এবং প্রশাসন-ব্যবস্থাপনা-সংগঠনের সম্পর্ক।',
+    visualKey: 'im-mgmt-lab',
+    questions: imCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'উৎপাদন ব্যবস্থাপনা',
+    englishTitle: 'Production Management',
+    summary:
+      'উৎপাদন ব্যবস্থাপনার কার্যাবলি, মান নিয়ন্ত্রণ (QC), মোট মান ব্যবস্থাপনা (TQM), পূর্বাভাস, মজুদ নিয়ন্ত্রণ এবং বিপণন মিশ্রণের 4P।',
+    visualKey: 'im-production-lab',
+    questions: imCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'উৎপাদনশীলতার উন্নয়ন',
+    englishTitle: 'Productivity Improvement',
+    summary:
+      'উৎপাদন ও উৎপাদনশীলতার পার্থক্য, Output/Input সূত্র, লিন ম্যানুফ্যাকচারিং (৭ অপচয়), কাইজেন নীতি, কানবান ও জাস্ট-ইন-টাইম (JIT)।',
+    visualKey: 'im-productivity-lab',
+    questions: imCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'পরিকল্পনা',
+    englishTitle: 'Planning',
+    summary:
+      'স্থায়ী ও একার্থক পরিকল্পনা, স্বল্প-মধ্য-দীর্ঘমেয়াদি পরিকল্পনা, বাজেট, পরিকল্পনা প্রণয়নের ধাপ, উত্তম পরিকল্পনার বৈশিষ্ট্য এবং SMART লক্ষ্য।',
+    visualKey: 'im-planning-lab',
+    questions: imCh5Questions,
+  },
+  {
+    chapterNumber: 6,
+    title: 'সাপ্লাই চেইন ব্যবস্থাপনা',
+    englishTitle: 'Supply Chain Management (SCM)',
+    summary:
+      'সাপ্লাই চেইন ও লজিস্টিক-এর ধারণা, সাপ্লাই চেইন ব্যবস্থাপনার ৫টি মূল উপাদান (Plan-Source-Make-Deliver-Return) এবং এর গুরুত্ব ও সুবিধা।',
+    visualKey: 'im-supply-chain-lab',
+    questions: imCh6Questions,
+  },
+  {
+    chapterNumber: 7,
+    title: 'মানব সম্পদ ব্যবস্থাপনা ও উন্নয়ন',
+    englishTitle: 'Human Resource Management & Development',
+    summary:
+      'HRM ও HRD-এর কার্যাবলি, কর্মী সংগ্রহ ও নির্বাচনের ৮টি ধাপ, শ্রম ঘূর্ণায়মানতা, পদোন্নতি এবং কাজকালীন ও কাজের বাইরের প্রশিক্ষণ পদ্ধতি।',
+    visualKey: 'im-hrm-lab',
+    questions: imCh7Questions,
+  },
+  {
+    chapterNumber: 8,
+    title: 'কর্মী দলগত নেতৃত্ব ও প্রেষণা',
+    englishTitle: 'Team Leadership & Motivation',
+    summary:
+      'আদর্শ নেতার গুণাবলি, নেতৃত্বের প্রকারভেদ, আর্থিক ও অনার্থিক প্রেষণা, মনোবল, মাসলোর চাহিদা সোপান, হার্জবার্গের দ্বি-উপাদান ও ম্যাকগ্রেগরের X-Y তত্ত্ব।',
+    visualKey: 'im-motivation-lab',
+    questions: imCh8Questions,
+  },
+  {
+    chapterNumber: 9,
+    title: 'কর্ম বণ্টন',
+    englishTitle: 'Work Delegation & Goal Setting',
+    summary:
+      'স্বৈরতান্ত্রিক-গণতান্ত্রিক-মুক্ত নেতৃত্বে কর্ম বণ্টন, পরিবর্তনশীল ও লেনদেনমূলক নেতৃত্ব এবং জর্জ ডোরানের SMART লক্ষ্য নির্ধারণ পদ্ধতি।',
+    visualKey: 'im-delegation-lab',
+    questions: imCh9Questions,
+  },
+  {
+    chapterNumber: 10,
+    title: 'সমস্যা সমাধান এবং সিদ্ধান্ত গ্রহণ',
+    englishTitle: 'Problem Solving & Decision Making',
+    summary:
+      'সমস্যা সমাধান ও সিদ্ধান্ত গ্রহণ, ব্রেইনস্টর্মিং, একক বনাম যৌথ সিদ্ধান্ত, সিদ্ধান্ত গ্রহণে প্রভাবক এবং সিদ্ধান্ত গ্রহণের ৬টি ধাপ।',
+    visualKey: 'im-decision-lab',
+    questions: imCh10Questions,
+  },
+];
+
 async function seedSubjectChaptersAndQuestions(
   subjectId: mongoose.Types.ObjectId,
   chaptersSeed: ChapterSeedItem[],
@@ -443,8 +547,16 @@ async function runSeed() {
     const networkingSubjectId = subjectMap.get('computer-networking');
     const dbmsSubjectId = subjectMap.get('database-management-system');
     const microcontrollerSubjectId = subjectMap.get('microcontroller');
-    if (!networkingSubjectId || !dbmsSubjectId || !microcontrollerSubjectId) {
-      throw new Error('Failed to upsert Computer Networking, DBMS, or Microcontroller subject');
+    const industrialSubjectId = subjectMap.get('industrial-management');
+    if (
+      !networkingSubjectId ||
+      !dbmsSubjectId ||
+      !microcontrollerSubjectId ||
+      !industrialSubjectId
+    ) {
+      throw new Error(
+        'Failed to upsert Computer Networking, DBMS, Microcontroller, or Industrial Management subject',
+      );
     }
 
     // 4. Initial Global Note
@@ -458,16 +570,17 @@ async function runSeed() {
         subjectId: null,
         title: '৬ষ্ঠ সেমিস্টার প্রস্তুতি নির্দেশনা (CST)',
         content:
-          'কম্পিউটার নেটওয়ার্কিং (২৮৫৬২), ডাটাবেজ ম্যানেজমেন্ট সিস্টেম (২৮৫৬১) ও মাইক্রোকন্ট্রোলার (২৮৫৬৪)-এর অধ্যায় ১ থেকে ৫ পর্যন্ত শিক্ষকের নির্বাচিত প্রশ্ন, সহজ সারসংক্ষেপ, মনে রাখার মূল লাইন এবং ইন্টারেক্টিভ ভিজ্যুয়াল ল্যাব এখানে সাজানো আছে।',
+          'কম্পিউটার নেটওয়ার্কিং (২৮৫৬২), ডাটাবেজ ম্যানেজমেন্ট সিস্টেম (২৮৫৬১), মাইক্রোকন্ট্রোলার (২৮৫৬৪) এবং ইন্ডাস্ট্রিয়াল ম্যানেজমেন্ট (২৫৮৫২)-এর নির্বাচিত প্রশ্ন, সহজ সারসংক্ষেপ, মনে রাখার মূল লাইন এবং ইন্টারেক্টিভ ভিজ্যুয়াল ল্যাব এখানে সাজানো আছে।',
         isPinned: true,
         createdBy: adminUser._id,
       });
     }
 
-    // 5. Seed Networking, DBMS & Microcontroller Chapters 1–5
+    // 5. Seed Networking, DBMS, Microcontroller (Ch 1–5) & Industrial Management (Ch 1–10)
     await seedSubjectChaptersAndQuestions(networkingSubjectId, networkingChaptersSeed);
     await seedSubjectChaptersAndQuestions(dbmsSubjectId, dbmsChaptersSeed);
     await seedSubjectChaptersAndQuestions(microcontrollerSubjectId, microcontrollerChaptersSeed);
+    await seedSubjectChaptersAndQuestions(industrialSubjectId, industrialChaptersSeed);
 
     const logSubjectCounts = async (label: string, sId: mongoose.Types.ObjectId) => {
       const total = await Question.countDocuments({ subjectId: sId });
@@ -485,6 +598,7 @@ async function runSeed() {
     await logSubjectCounts('Computer Networking (28562)', networkingSubjectId);
     await logSubjectCounts('Database Management System (28561)', dbmsSubjectId);
     await logSubjectCounts('Microcontroller (28564)', microcontrollerSubjectId);
+    await logSubjectCounts('Industrial Management (25852)', industrialSubjectId);
     console.log(`- Total DB Questions: ${await Question.countDocuments()}`);
   } catch (err) {
     console.error('Seed failed:', err);

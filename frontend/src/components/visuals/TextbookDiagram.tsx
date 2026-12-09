@@ -510,5 +510,137 @@ export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
     );
   }
 
+  if (diagramKey === 'im-org-types') {
+    const leafTypes = [
+      'সরলরৈখিক সংগঠন',
+      'সরলরৈখিক ও উপদেষ্টা',
+      'কার্যভিত্তিক সংগঠন',
+      'কমিটি সংগঠন',
+      'ম্যাট্রিক্স সংগঠন',
+      'হাইব্রিড সংগঠন',
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <p className="text-[15px] font-bold text-accent">
+          বইয়ের চিত্র · বিভিন্ন প্রকার সংগঠন কাঠামোর শ্রেণিবিভাগ (অধ্যায় ১)
+        </p>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 680 230" className="w-full max-w-2xl mx-auto">
+            <rect x="255" y="10" width="170" height="34" rx="6" fill="#1f2659" />
+            <text x="340" y="32" textAnchor="middle" fontSize="13.5" fill="#ffffff" fontWeight="700">
+              সংগঠন কাঠামো
+            </text>
+
+            <line x1="340" y1="44" x2="340" y2="62" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="165" y1="62" x2="515" y2="62" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="165" y1="62" x2="165" y2="80" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="515" y1="62" x2="515" y2="80" stroke="currentColor" strokeWidth="1.6" />
+
+            <rect x="75" y="80" width="180" height="34" rx="5" className="fill-surface-inset" stroke="#0f766e" strokeWidth="1.6" />
+            <text x="165" y="101" textAnchor="middle" fontSize="12.5" fill="currentColor" fontWeight="700">
+              আনুষ্ঠানিক সংগঠন কাঠামো
+            </text>
+
+            <rect x="425" y="80" width="180" height="34" rx="5" className="fill-surface-inset" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.4" />
+            <text x="515" y="101" textAnchor="middle" fontSize="12.5" fill="currentColor" fontWeight="600">
+              অনানুষ্ঠানিক সংগঠন কাঠামো
+            </text>
+
+            <line x1="165" y1="114" x2="165" y2="136" stroke="#0f766e" strokeWidth="1.6" />
+            <line x1="56" y1="136" x2="620" y2="136" stroke="#0f766e" strokeWidth="1.6" />
+
+            {leafTypes.map((label, idx) => {
+              const cx = 56 + idx * 113;
+              return (
+                <g key={label}>
+                  <line x1={cx} y1="136" x2={cx} y2="154" stroke="#0f766e" strokeWidth="1.6" />
+                  <rect x={cx - 50} y="154" width="100" height="54" rx="5" className="fill-card" stroke="#1f2659" strokeWidth="1.5" />
+                  <text x={cx} y="179" textAnchor="middle" fontSize="10.5" fill="currentColor" fontWeight="700">
+                    {label.split(' ')[0]}
+                  </text>
+                  <text x={cx} y="195" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="600">
+                    {label.split(' ').slice(1).join(' ')}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (diagramKey === 'im-motivation-cycle') {
+    const nodes = [
+      'উচ্চ প্রেষণা',
+      'উচ্চ কার্যসন্তুষ্টি',
+      'উচ্চ মনোবল',
+      'উচ্চ মানোন্নয়ন',
+      'উচ্চ উৎপাদন',
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <p className="text-[15px] font-bold text-accent">
+          বইয়ের চিত্র · প্রেষণা ও মনোবলের সম্পর্ক চক্র (অধ্যায় ৮)
+        </p>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 680 120" className="w-full max-w-2xl mx-auto">
+            {nodes.map((txt, idx) => {
+              const x = 14 + idx * 134;
+              return (
+                <g key={txt}>
+                  <rect x={x} y="24" width="110" height="44" rx="7" fill={idx === 2 ? '#0f766e' : '#1f2659'} />
+                  <text x={x + 55} y="51" textAnchor="middle" fontSize="11.5" fill="#ffffff" fontWeight="700">
+                    {txt}
+                  </text>
+                  {idx < nodes.length - 1 && (
+                    <line x1={x + 110} y1="46" x2={x + 134} y2="46" stroke="#b07806" strokeWidth="2.4" />
+                  )}
+                </g>
+              );
+            })}
+            <path d="M 605 68 L 605 98 L 69 98 L 69 68" fill="none" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 4" />
+            <text x="340" y="112" textAnchor="middle" fontSize="11.5" fill="currentColor" fontWeight="600">
+              ধারাবাহিক চক্র: প্রেষণা → মনোবল → উৎপাদনশীলতা বৃদ্ধি
+            </text>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (diagramKey === 'im-maslow-pyramid') {
+    const tiers = [
+      { label: '৫। আত্ম-প্রতিষ্ঠা (Self-Actualization)', w: 180, color: '#1f2659' },
+      { label: '৪। আত্ম-সম্মান (Esteem Needs)', w: 250, color: '#0f766e' },
+      { label: '৩। সামাজিক চাহিদা (Social Needs)', w: 320, color: '#b07806' },
+      { label: '২। নিরাপত্তার চাহিদা (Safety Needs)', w: 390, color: '#b3322b' },
+      { label: '১। জৈবিক চাহিদা (Physiological Needs)', w: 460, color: '#334155' },
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <p className="text-[15px] font-bold text-accent">
+          বইয়ের চিত্র · আব্রাহাম মাসলোর চাহিদা সোপান পিরামিড (নিচ থেকে উপরে)
+        </p>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 540 230" className="w-full max-w-xl mx-auto">
+            {tiers.map((t, idx) => {
+              const y = 14 + idx * 41;
+              const x = (540 - t.w) / 2;
+              return (
+                <g key={t.label}>
+                  <rect x={x} y={y} width={t.w} height="34" rx="5" fill={t.color} />
+                  <text x="270" y={y + 22} textAnchor="middle" fontSize="12" fill="#ffffff" fontWeight="700">
+                    {t.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 }

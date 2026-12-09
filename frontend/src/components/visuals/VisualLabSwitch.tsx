@@ -5,6 +5,11 @@ import { DbmsAbstractionLab } from './DbmsAbstractionLab';
 import { DbmsLanguageArchLab } from './DbmsLanguageArchLab';
 import { EmbeddedLifecycleLab } from './EmbeddedLifecycleLab';
 import { ErCardinalityLab } from './ErCardinalityLab';
+import { ImDelegationDecisionLab } from './ImDelegationDecisionLab';
+import { ImHrmLeadershipLab } from './ImHrmLeadershipLab';
+import { ImOrgManagementLab } from './ImOrgManagementLab';
+import { ImPlanSupplyLab } from './ImPlanSupplyLab';
+import { ImProdQualityLab } from './ImProdQualityLab';
 import { InterruptIsrLab } from './InterruptIsrLab';
 import { LanManWanLab } from './LanManWanLab';
 import { McBasicsArchitectureLab } from './McBasicsArchitectureLab';
@@ -49,6 +54,26 @@ export function VisualLabSwitch({ visualKey }: { visualKey?: string }) {
       return <TimerCounterLab />;
     case 'interrupt-isr-lab':
       return <InterruptIsrLab />;
+    case 'im-org-lab':
+      return <ImOrgManagementLab chapter={1} />;
+    case 'im-mgmt-lab':
+      return <ImOrgManagementLab chapter={2} />;
+    case 'im-production-lab':
+      return <ImProdQualityLab chapter={3} />;
+    case 'im-productivity-lab':
+      return <ImProdQualityLab chapter={4} />;
+    case 'im-planning-lab':
+      return <ImPlanSupplyLab chapter={5} />;
+    case 'im-supply-chain-lab':
+      return <ImPlanSupplyLab chapter={6} />;
+    case 'im-hrm-lab':
+      return <ImHrmLeadershipLab chapter={7} />;
+    case 'im-motivation-lab':
+      return <ImHrmLeadershipLab chapter={8} />;
+    case 'im-delegation-lab':
+      return <ImDelegationDecisionLab chapter={9} />;
+    case 'im-decision-lab':
+      return <ImDelegationDecisionLab chapter={10} />;
     default:
       return null;
   }
