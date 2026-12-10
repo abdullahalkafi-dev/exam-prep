@@ -2,10 +2,18 @@
 
 import React from 'react';
 import { PIN_KIND_META, RPI_PINS } from './rpiPinout';
+import { DiagramWithHandDrawn } from './HandDrawnDiagram';
+
+// Figures that exist only as a hand-drawn image (no SVG redraw).
+const HAND_DRAWN_ONLY = new Set(['smart-factory-diagram']);
 
 export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
   if (!diagramKey) return null;
+  const clean = HAND_DRAWN_ONLY.has(diagramKey) ? null : <CleanTextbookDiagram diagramKey={diagramKey} />;
+  return <DiagramWithHandDrawn diagramKey={diagramKey} clean={clean} />;
+}
 
+function CleanTextbookDiagram({ diagramKey }: { diagramKey: string }) {
   if (diagramKey === 'p2p-vs-cs') {
     return (
       <div className="figure-frame rounded-xl border border-border bg-background p-5 sm:p-6 space-y-4">

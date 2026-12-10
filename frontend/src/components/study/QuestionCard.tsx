@@ -21,6 +21,12 @@ interface QuestionCardProps {
   onDelete: (questionId: string) => void;
 }
 
+// A title that is only a list marker — (i), (iv), (ক), ১।, 2., a) — belongs on the same line as its text.
+const BARE_MARKER = /^(?:\(\s*(?:[ivxlcdm]+|[a-z]|[০-৯0-9]+|[ক-হ])\s*\)|(?:[ivxlcdm]+|[a-z]|[০-৯0-9]+|[ক-হ])\s*[).।])$/i;
+function isBareMarker(title: string) {
+  return BARE_MARKER.test(title.trim());
+}
+
 export function QuestionCard({
   question,
   displayIndex,
@@ -194,7 +200,12 @@ export function QuestionCard({
                     key={i}
                     className={question.category === 'large' ? 'py-3.5' : 'leading-[1.82]'}
                   >
-                    {pt.title ? (
+                    {pt.title && isBareMarker(pt.title) ? (
+                      <p className="whitespace-pre-line">
+                        <span className="font-bold text-foreground mr-1.5">{pt.title}</span>
+                        {pt.text}
+                      </p>
+                    ) : pt.title ? (
                       <>
                         <p className="font-bold text-foreground">{pt.title}</p>
                         {/#include|void\s+main|sei\(\);|NVIC_EnableIRQ|OPTION_REG/.test(pt.text) ? (

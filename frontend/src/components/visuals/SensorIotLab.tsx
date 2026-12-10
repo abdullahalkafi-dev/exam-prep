@@ -163,39 +163,124 @@ function Chapter2Lab() {
 }
 
 // ---------------- Chapter 3: Raspberry Pi GPIO explorer + Arduino vs Pi ----------------
+type TPinKindKey = keyof typeof PIN_KIND_META;
+
+function FullPinHeader({ pinNo, onPick }: { pinNo: number; onPick: (n: number) => void }) {
+  const [focus, setFocus] = useState<TPinKindKey | null>(null);
+  const rows = Array.from({ length: 20 }, (_, i) => [RPI_PINS[i * 2], RPI_PINS[i * 2 + 1]] as const);
+  const kinds = Object.keys(PIN_KIND_META) as TPinKindKey[];
+  const count = (k: TPinKindKey) => RPI_PINS.filter((p) => p.kind === k).length;
+  const dim = (k: TPinKindKey) => (focus && focus !== k ? 'opacity-25' : '');
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1.5">
+        <Toggle active={focus === null} onClick={() => setFocus(null)}>সব ধরন</Toggle>
+        {kinds.map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setFocus(focus === k ? null : k)}
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-[13px] font-semibold transition ${
+              focus === k ? 'border-accent bg-accent/10' : 'border-border bg-card hover:bg-surface-inset'
+            }`}
+          >
+            <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: PIN_KIND_META[k].color }} />
+            {PIN_KIND_META[k].name} ({bn(count(k))})
+          </button>
+        ))}
+      </div>
+
+      <div className="overflow-x-auto">
+        <div className="mx-auto w-max rounded-lg p-3" style={{ backgroundColor: 'var(--stage-bg)' }}>
+          {rows.map(([odd, even]) => (
+            <div key={odd.pin} className="grid grid-cols-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] items-center gap-x-1.5 py-[3px]">
+              <button type="button" onClick={() => onPick(odd.pin)} className={`text-right font-mono text-[12px] sm:text-[13px] font-semibold text-[#f5efe2] transition ${dim(odd.kind)} ${pinNo === odd.pin ? 'text-[#f6c64f]' : ''}`}>
+                {odd.label}
+              </button>
+              <button type="button" onClick={() => onPick(odd.pin)} className={`h-7 w-7 rounded-full text-[11px] font-bold text-white transition ${dim(odd.kind)} ${pinNo === odd.pin ? 'ring-2 ring-[#f6c64f]' : ''}`} style={{ backgroundColor: PIN_KIND_META[odd.kind].color }}>
+                {odd.pin}
+              </button>
+              <button type="button" onClick={() => onPick(even.pin)} className={`h-7 w-7 rounded-full text-[11px] font-bold text-white transition ${dim(even.kind)} ${pinNo === even.pin ? 'ring-2 ring-[#f6c64f]' : ''}`} style={{ backgroundColor: PIN_KIND_META[even.kind].color }}>
+                {even.pin}
+              </button>
+              <button type="button" onClick={() => onPick(even.pin)} className={`text-left font-mono text-[12px] sm:text-[13px] font-semibold text-[#f5efe2] transition ${dim(even.kind)} ${pinNo === even.pin ? 'text-[#f6c64f]' : ''}`}>
+                {even.label}
+              </button>
+            </div>
+          ))}
+          <p className="pt-2 text-center text-[11.5px] text-white/60">বিজোড় পিন (১, ৩, ৫ …) বামে · জোড় পিন (২, ৪, ৬ …) ডানে</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {kinds.map((k) => (
+          <div key={k} className={`rounded-lg border border-border bg-background p-3 text-[14px] transition ${dim(k)}`}>
+            <p className="inline-flex items-center gap-1.5 font-bold">
+              <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: PIN_KIND_META[k].color }} />
+              {PIN_KIND_META[k].name}
+            </p>
+            <p className="font-mono text-[12.5px] text-muted-foreground">
+              পিন: {RPI_PINS.filter((p) => p.kind === k).map((p) => bn(p.pin)).join(', ')}
+            </p>
+            <p className="mt-0.5">{PIN_KIND_META[k].desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Chapter3Lab() {
   const [pinNo, setPinNo] = useState(11);
+  const [view, setView] = useState<'all' | 'click'>('all');
   const [compare, setCompare] = useState(false);
   const pin = RPI_PINS[pinNo - 1];
   const meta = PIN_KIND_META[pin.kind];
+  const pinCard = (
+    <div className="rounded-lg bg-surface-inset p-4 space-y-1.5 text-[15px]">
+      <p className="font-mono text-lg font-extrabold">পিন {bn(pin.pin)} · {pin.label}</p>
+      <p className="inline-flex items-center gap-1.5 font-bold">
+        <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: meta.color }} /> {meta.name}
+      </p>
+      <p>{meta.desc}</p>
+    </div>
+  );
   return (
     <div className="figure-frame rounded-xl border border-border bg-card p-4 sm:p-7 space-y-5">
-      <LabHeader chapter={3} kicker="ইন্টারেক্টিভ GPIO ল্যাব" title="Raspberry Pi ৪০-পিন হেডার এক্সপ্লোরার" hint="যেকোনো পিনে ক্লিক করে তার নাম ও কাজ দেখো। বিজোড় পিন বাম সারিতে, জোড় পিন ডান সারিতে।" />
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="grid grid-cols-2 gap-1.5 rounded-lg p-3" style={{ backgroundColor: 'var(--stage-bg)' }}>
-            {RPI_PINS.map((p) => (
-              <button
-                key={p.pin}
-                type="button"
-                onClick={() => setPinNo(p.pin)}
-                title={p.label}
-                className={`h-8 w-8 rounded-full text-[11px] font-bold text-white transition ${pinNo === p.pin ? 'ring-2 ring-[#f6c64f] scale-110' : 'opacity-90 hover:opacity-100'}`}
-                style={{ backgroundColor: PIN_KIND_META[p.kind].color }}
-              >
-                {p.pin}
-              </button>
-            ))}
-          </div>
+      <LabHeader chapter={3} kicker="ইন্টারেক্টিভ GPIO ল্যাব" title="Raspberry Pi ৪০-পিন হেডার এক্সপ্লোরার" hint="‘সব পিন একসাথে’ দেখায় প্রতিটি পিনের নাম; ধরন বাছলে সেই পিনগুলো আলাদা হয়ে দেখা যায়। ‘ক্লিক করে দেখো’ মোডে একটি করে পিন বিস্তারিত দেখো।" />
+      <div className="flex flex-wrap gap-1.5">
+        <Toggle active={view === 'all'} onClick={() => setView('all')}>সব পিন একসাথে</Toggle>
+        <Toggle active={view === 'click'} onClick={() => setView('click')}>ক্লিক করে দেখো</Toggle>
+      </div>
+
+      {view === 'all' ? (
+        <div className="space-y-4">
+          <FullPinHeader pinNo={pinNo} onPick={setPinNo} />
+          {pinCard}
         </div>
-        <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-lg bg-surface-inset p-4 space-y-1.5 text-[15px]">
-            <p className="font-mono text-lg font-extrabold">পিন {bn(pin.pin)} · {pin.label}</p>
-            <p className="inline-flex items-center gap-1.5 font-bold">
-              <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: meta.color }} /> {meta.name}
-            </p>
-            <p>{meta.desc}</p>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="grid grid-cols-2 gap-1.5 rounded-lg p-3" style={{ backgroundColor: 'var(--stage-bg)' }}>
+              {RPI_PINS.map((p) => (
+                <button
+                  key={p.pin}
+                  type="button"
+                  onClick={() => setPinNo(p.pin)}
+                  title={p.label}
+                  className={`h-8 w-8 rounded-full text-[11px] font-bold text-white transition ${pinNo === p.pin ? 'ring-2 ring-[#f6c64f] scale-110' : 'opacity-90 hover:opacity-100'}`}
+                  style={{ backgroundColor: PIN_KIND_META[p.kind].color }}
+                >
+                  {p.pin}
+                </button>
+              ))}
+            </div>
           </div>
+          <div className="lg:col-span-7">{pinCard}</div>
+        </div>
+      )}
+
+      <div className="space-y-4">
           <button type="button" onClick={() => setCompare((c) => !c)} className="rounded-lg border border-teal bg-teal px-3.5 py-1.5 text-[14px] font-bold text-white">
             {compare ? 'তুলনা লুকাও' : 'Arduino বনাম Raspberry Pi তুলনা দেখো'}
           </button>
@@ -221,7 +306,6 @@ function Chapter3Lab() {
               </table>
             </div>
           )}
-        </div>
       </div>
     </div>
   );
