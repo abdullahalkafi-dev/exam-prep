@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { PIN_KIND_META, RPI_PINS } from './rpiPinout';
 
 export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
   if (!diagramKey) return null;
@@ -300,6 +301,48 @@ export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
     );
   }
 
+  if (diagramKey === 'rpi-gpio-pinout') {
+    const rows = Array.from({ length: 20 }, (_, i) => [RPI_PINS[i * 2], RPI_PINS[i * 2 + 1]]);
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র · Raspberry Pi ৪০-পিন GPIO হেডার</p>
+          <span className="text-[12.5px] text-muted-foreground">বইয়ের ৩.৩ নং অনুচ্ছেদের চিত্র অনুযায়ী</span>
+        </div>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 560 520" className="w-full max-w-xl mx-auto" role="img" aria-label="Raspberry Pi 40-pin GPIO pinout">
+            <rect x="238" y="8" width="84" height="504" rx="8" fill="#1f2659" stroke="#0f766e" strokeWidth="2" />
+            {rows.map(([odd, even], idx) => {
+              const y = 22 + idx * 24.5;
+              const oc = PIN_KIND_META[odd.kind].color;
+              const ec = PIN_KIND_META[even.kind].color;
+              return (
+                <g key={odd.pin}>
+                  <line x1="150" y1={y} x2="252" y2={y} stroke={oc} strokeWidth="1.2" strokeDasharray="2 2" />
+                  <line x1="308" y1={y} x2="410" y2={y} stroke={ec} strokeWidth="1.2" strokeDasharray="2 2" />
+                  <circle cx="262" cy={y} r="9.5" fill={oc} />
+                  <text x="262" y={y + 3.5} textAnchor="middle" fontSize="9.5" fill="#fff" fontWeight="700">{odd.pin}</text>
+                  <circle cx="298" cy={y} r="9.5" fill={ec} />
+                  <text x="298" y={y + 3.5} textAnchor="middle" fontSize="9.5" fill="#fff" fontWeight="700">{even.pin}</text>
+                  <text x="146" y={y + 4} textAnchor="end" fontSize="11.5" fill="currentColor" fontFamily="monospace" fontWeight="600">{odd.label}</text>
+                  <text x="414" y={y + 4} textAnchor="start" fontSize="11.5" fill="currentColor" fontFamily="monospace" fontWeight="600">{even.label}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12.5px]">
+          {Object.entries(PIN_KIND_META).map(([k, m]) => (
+            <span key={k} className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: m.color }} />
+              {m.name}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   if (diagramKey === 'pic16f877a-pinout') {
     const leftPins = [
       '1 · MCLR/VPP',
@@ -465,6 +508,176 @@ export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
             ))}
           </svg>
         </div>
+      </div>
+    );
+  }
+
+  if (diagramKey === 'iot-working-diagram') {
+    const devices = [
+      { x: 90, y: 60, label: 'ল্যাপটপ', en: 'Laptop', icon: 'M-16,-8 h32 v18 h-32z M-22,12 h44' },
+      { x: 470, y: 60, label: 'গাড়ি', en: 'Car', icon: 'M-20,6 h40 v-8 l-8,-8 h-24 l-8,8z M-12,10 a4,4 0 1,0 0.1,0 M12,10 a4,4 0 1,0 0.1,0' },
+      { x: 60, y: 200, label: 'ক্যামেরা', en: 'CCTV Camera', icon: 'M-18,-6 h26 v12 h-26z M8,-3 l10,-5 v16 l-10,-5' },
+      { x: 500, y: 200, label: 'বাতি', en: 'Smart Light', icon: 'M0,-14 a10,10 0 1,1 -0.1,0 M-5,6 h10 v8 h-10z' },
+      { x: 280, y: 330, label: 'হোম অ্যাপ্লায়েন্স', en: 'Home Appliance', icon: 'M-14,-14 h28 v28 h-28z M-14,-4 h28 M-8,-10 h4' },
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র ১.১ · ইন্টারনেট অব থিংস (IoT)</p>
+          <span className="text-[12.5px] text-muted-foreground">ই-বুক পৃষ্ঠা ১৩ · ১.১ নং অনুচ্ছেদ</span>
+        </div>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 560 380" className="w-full max-w-xl mx-auto" role="img" aria-label="IoT hub diagram">
+            {devices.map((d) => (
+              <line key={`l-${d.en}`} x1="280" y1="185" x2={d.x} y2={d.y} stroke="#0f766e" strokeWidth="1.8" strokeDasharray="5 4" />
+            ))}
+            <circle cx="280" cy="185" r="72" fill="#1f2659" stroke="#f6c64f" strokeWidth="2.5" />
+            <path d="M245,195 a18,18 0 0,1 8,-30 a24,24 0 0,1 44,4 a16,16 0 0,1 8,26z" fill="#f5efe2" />
+            <text x="280" y="225" textAnchor="middle" fontSize="13" fill="#f6c64f" fontWeight="800">Internet / Cloud</text>
+            <text x="280" y="242" textAnchor="middle" fontSize="11" fill="#f5efe2">IoT</text>
+            {devices.map((d) => (
+              <g key={d.en} transform={`translate(${d.x},${d.y})`}>
+                <circle r="34" className="fill-card" stroke="#0f766e" strokeWidth="2" />
+                <path d={d.icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <text y="50" textAnchor="middle" fontSize="12.5" fill="currentColor" fontWeight="700">{d.label}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <p className="text-center text-[13px] text-muted-foreground">
+          মাঝে ইন্টারনেট/ক্লাউড; চারপাশের ডিভাইসগুলো ডটেড লাইনে (তারবিহীন সংযোগে) যুক্ত হয়ে ডাটা আদানপ্রদান করে।
+        </p>
+      </div>
+    );
+  }
+
+  if (diagramKey === 'iot-layers-diagram') {
+    const layers = [
+      { name: 'Business Layer', bn: 'বিজনেস লেয়ার', parts: 'Business Models', fn: 'System Management', color: '#7c3aed' },
+      { name: 'Application Layer', bn: 'অ্যাপ্লিকেশন লেয়ার', parts: 'Graphic Data Representation', fn: 'Smart Applications', color: '#b3322b' },
+      { name: 'Middleware Layer', bn: 'ডাটা / মিডলওয়্যার লেয়ার', parts: 'Decision Unit, Data Analytics', fn: 'Process Information', color: '#b07806' },
+      { name: 'Network Layer', bn: 'নেটওয়ার্ক লেয়ার', parts: 'Network Technologies', fn: 'Data Transmission', color: '#0f766e' },
+      { name: 'Perception Layer', bn: 'পারসেপশন লেয়ার', parts: 'Physical Objects, Sensor & Actuators', fn: 'Data Gathering', color: '#1f2659' },
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র ১.২ · IoT আর্কিটেকচারের ৫টি লেয়ার</p>
+          <span className="text-[12.5px] text-muted-foreground">ই-বুক পৃষ্ঠা ১৬–১৭ · ১.৩ নং অনুচ্ছেদ</span>
+        </div>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 660 330" className="w-full max-w-2xl mx-auto" role="img" aria-label="Five layer IoT architecture">
+            {layers.map((l, i) => {
+              const y = 10 + i * 62;
+              return (
+                <g key={l.name}>
+                  <rect x="10" y={y} width="190" height="52" rx="7" fill={l.color} />
+                  <text x="105" y={y + 23} textAnchor="middle" fontSize="13.5" fill="#fff" fontWeight="800">{l.name}</text>
+                  <text x="105" y={y + 41} textAnchor="middle" fontSize="11.5" fill="#f5efe2">{l.bn}</text>
+                  <rect x="220" y={y + 4} width="250" height="44" rx="6" className="fill-card" stroke={l.color} strokeWidth="1.8" />
+                  <text x="345" y={y + 31} textAnchor="middle" fontSize="12" fill="currentColor" fontWeight="600">{l.parts}</text>
+                  <line x1="470" y1={y + 26} x2="500" y2={y + 26} stroke={l.color} strokeWidth="2" />
+                  <polygon points={`500,${y + 20} 510,${y + 26} 500,${y + 32}`} fill={l.color} />
+                  <rect x="512" y={y + 6} width="138" height="40" rx="20" fill={l.color} fillOpacity="0.14" stroke={l.color} strokeWidth="1.5" />
+                  <text x="581" y={y + 31} textAnchor="middle" fontSize="12" fill="currentColor" fontWeight="700">{l.fn}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <p className="text-center text-[13px] text-muted-foreground">
+          নিচ থেকে উপরে: Perception → Network → Middleware (ডাটা) → Application → Business। বামে লেয়ার, মাঝে উপাদান, ডানে কাজ।
+        </p>
+      </div>
+    );
+  }
+
+  if (diagramKey === 'arduino-architecture-diagram') {
+    // Callouts follow figure 3.3 of the e-book: label box -> point on the board
+    const left = [
+      { y: 70, label: 'Reset Button', tx: 300, ty: 78 },
+      { y: 112, label: 'USB B Type', tx: 250, ty: 120 },
+      { y: 154, label: 'Poly Fuse', tx: 262, ty: 160 },
+      { y: 196, label: 'Voltage Regulator', tx: 272, ty: 196 },
+      { y: 238, label: 'DC Jack', tx: 250, ty: 250 },
+      { y: 280, label: 'Power Supply Section', tx: 380, ty: 292 },
+      { y: 322, label: 'Crystal Oscillator', tx: 330, ty: 170 },
+    ];
+    return (
+      <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র ৩.৩ · আরডুইনোর আর্কিটেকচার (Arduino UNO)</p>
+          <span className="text-[12.5px] text-muted-foreground">ই-বুক পৃষ্ঠা ৫৮ · ৩.২ নং অনুচ্ছেদ</span>
+        </div>
+        <div className="overflow-x-auto">
+          <svg viewBox="0 0 680 400" className="w-full max-w-2xl mx-auto" role="img" aria-label="Arduino UNO architecture">
+            {/* Board */}
+            <rect x="240" y="40" width="330" height="270" rx="12" fill="#0f5f7a" stroke="#0b3d4f" strokeWidth="2.5" />
+            {/* USB B and DC jack */}
+            <rect x="226" y="100" width="48" height="42" rx="3" fill="#c8ccd2" stroke="#666" />
+            <rect x="226" y="232" width="44" height="36" rx="3" fill="#222" />
+            {/* Reset */}
+            <rect x="290" y="66" width="18" height="18" rx="3" fill="#c8ccd2" /><circle cx="299" cy="75" r="5" fill="#b3322b" />
+            {/* Digital header */}
+            <rect x="330" y="50" width="220" height="14" rx="2" fill="#111" />
+            {Array.from({ length: 14 }, (_, i) => <rect key={`d${i}`} x={336 + i * 15} y="54" width="6" height="6" fill="#999" />)}
+            <text x="440" y="78" textAnchor="middle" fontSize="9" fill="#f5efe2">DIGITAL (PWM ~)</text>
+            {/* Logo */}
+            <text x="430" y="130" textAnchor="middle" fontSize="26" fill="#fff" fontWeight="800">∞ UNO</text>
+            <text x="430" y="148" textAnchor="middle" fontSize="11" fill="#fff" fontWeight="700">ARDUINO</text>
+            {/* Crystal, regulator, fuse, capacitors */}
+            <rect x="318" y="160" width="28" height="12" rx="6" fill="#d9d9d9" />
+            <rect x="262" y="152" width="12" height="16" fill="#e6c34a" />
+            <rect x="268" y="188" width="20" height="16" fill="#111" />
+            <circle cx="290" cy="275" r="11" fill="#333" stroke="#aaa" /><circle cx="316" cy="275" r="11" fill="#333" stroke="#aaa" />
+            {/* Microcontroller DIP */}
+            <rect x="380" y="200" width="170" height="34" rx="3" fill="#111" />
+            {Array.from({ length: 14 }, (_, i) => <rect key={`m${i}`} x={386 + i * 11.5} y="196" width="5" height="4" fill="#aaa" />)}
+            <text x="465" y="221" textAnchor="middle" fontSize="10" fill="#ddd">ATmega328P</text>
+            {/* ICSP / SPI header */}
+            <rect x="554" y="190" width="12" height="26" fill="#111" />
+            <rect x="312" y="96" width="12" height="20" fill="#111" />
+            {/* Power + analog headers */}
+            <rect x="370" y="286" width="90" height="14" rx="2" fill="#111" />
+            <rect x="470" y="286" width="80" height="14" rx="2" fill="#111" />
+            <text x="415" y="280" textAnchor="middle" fontSize="8.5" fill="#f5efe2">POWER</text>
+            <text x="510" y="280" textAnchor="middle" fontSize="8.5" fill="#f5efe2">ANALOG IN</text>
+
+            {/* Left callouts */}
+            {left.map((c) => (
+              <g key={c.label}>
+                <rect x="10" y={c.y - 14} width="160" height="26" rx="4" fill="#1f2659" />
+                <text x="90" y={c.y + 4} textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">{c.label}</text>
+                <line x1="170" y1={c.y - 1} x2={c.tx} y2={c.ty} stroke="#b07806" strokeWidth="1.6" />
+                <circle cx={c.tx} cy={c.ty} r="3" fill="#b07806" />
+              </g>
+            ))}
+            {/* Top callouts */}
+            <rect x="200" y="4" width="110" height="24" rx="4" fill="#1f2659" />
+            <text x="255" y="21" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">ICMP (USB)</text>
+            <line x1="285" y1="28" x2="318" y2="96" stroke="#b07806" strokeWidth="1.6" />
+            <rect x="380" y="4" width="200" height="24" rx="4" fill="#1f2659" />
+            <text x="480" y="21" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">Digital Input / Output Pins</text>
+            <line x1="480" y1="28" x2="460" y2="50" stroke="#b07806" strokeWidth="1.6" />
+            {/* Right callout */}
+            <rect x="600" y="190" width="70" height="26" rx="4" fill="#1f2659" />
+            <text x="635" y="208" textAnchor="middle" fontSize="13" fill="#fff" fontWeight="800">SPI</text>
+            <line x1="600" y1="203" x2="566" y2="203" stroke="#b07806" strokeWidth="1.6" />
+            {/* Bottom callouts */}
+            <rect x="250" y="340" width="100" height="26" rx="4" fill="#1f2659" />
+            <text x="300" y="358" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">Capacitor</text>
+            <line x1="300" y1="340" x2="303" y2="287" stroke="#b07806" strokeWidth="1.6" />
+            <rect x="370" y="370" width="150" height="26" rx="4" fill="#1f2659" />
+            <text x="445" y="388" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">Micro controller</text>
+            <line x1="445" y1="370" x2="445" y2="234" stroke="#b07806" strokeWidth="1.6" />
+            <rect x="530" y="340" width="140" height="26" rx="4" fill="#1f2659" />
+            <text x="600" y="358" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">Analog Input Pins</text>
+            <line x1="580" y1="340" x2="520" y2="300" stroke="#b07806" strokeWidth="1.6" />
+          </svg>
+        </div>
+        <p className="text-center text-[13px] text-muted-foreground">
+          বইয়ের চিত্রের লেবেল অনুযায়ী আঁকা। (বইয়ে “ICMP (USB)” লেখা আছে; প্রচলিত নাম ICSP।)
+        </p>
       </div>
     );
   }

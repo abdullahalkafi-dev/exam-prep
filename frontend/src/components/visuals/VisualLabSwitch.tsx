@@ -17,6 +17,7 @@ import { OsiEncapsulationLab } from './OsiEncapsulationLab';
 import { PhysicalDataLinkLab } from './PhysicalDataLinkLab';
 import { PicMcuExplorerLab } from './PicMcuExplorerLab';
 import { RelationalAlgebraLab } from './RelationalAlgebraLab';
+import { SensorIotLab } from './SensorIotLab';
 import { SqlPlaygroundLab } from './SqlPlaygroundLab';
 import { TcpIpProtocolLab } from './TcpIpProtocolLab';
 import { TimerCounterLab } from './TimerCounterLab';
@@ -74,6 +75,16 @@ export function VisualLabSwitch({ visualKey }: { visualKey?: string }) {
       return <ImDelegationDecisionLab chapter={9} />;
     case 'im-decision-lab':
       return <ImDelegationDecisionLab chapter={10} />;
+    case 'iot-architecture-lab':
+      return <SensorIotLab chapter={1} />;
+    case 'iot-sensor-lab':
+      return <SensorIotLab chapter={2} />;
+    case 'rpi-arduino-lab':
+      return <SensorIotLab chapter={3} />;
+    case 'iiot-factory-lab':
+      return <SensorIotLab chapter={4} />;
+    case 'smart-agri-lab':
+      return <SensorIotLab chapter={5} />;
     default:
       return null;
   }
