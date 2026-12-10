@@ -27,6 +27,11 @@ import { mcCh3Questions } from './data/microcontroller-ch3.js';
 import { mcCh4Questions } from './data/microcontroller-ch4.js';
 import { mcCh5Questions } from './data/microcontroller-ch5.js';
 import { ch1Questions, SeedQuestionItem } from './data/networking-ch1.js';
+import { iotCh1Questions } from './data/sensor-ch1.js';
+import { iotCh2Questions } from './data/sensor-ch2.js';
+import { iotCh3Questions } from './data/sensor-ch3.js';
+import { iotCh4Questions } from './data/sensor-ch4.js';
+import { iotCh5Questions } from './data/sensor-ch5.js';
 import { ch2Questions } from './data/networking-ch2.js';
 import { ch3Questions } from './data/networking-ch3.js';
 import { ch4Questions } from './data/networking-ch4.js';
@@ -80,8 +85,9 @@ const subjectsSeed = [
     teacher: 'Mohosina Akter Biva (MAB)',
     theoryCredits: 4,
     practicalCredits: 2,
-    description: 'স্মার্ট সেন্সর, অ্যাকচুয়েটর এবং ইন্টারনেট অব থিংস সিস্টেম।',
-    hasContent: false,
+    description:
+      'অধ্যায় ১–৫: IoT ও IoT আর্কিটেকচার, IoT ডিভাইস ও সেন্সর, রাস্পবেরি পাই ও আরডুইনো, ম্যানুফ্যাকচারিং-এ IIoT এবং কৃষিক্ষেত্রে IoT।',
+    hasContent: true,
     order: 4,
   },
   {
@@ -423,6 +429,54 @@ const industrialChaptersSeed: ChapterSeedItem[] = [
   },
 ];
 
+const sensorIotChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'আইওটি ও আইওটি আর্কিটেকচারের ধারণা',
+    englishTitle: 'Concept of IoT & IoT Architecture',
+    summary:
+      'IoT-এর সংজ্ঞা ও কার্যপদ্ধতি, ৫টি আর্কিটেকচার লেয়ার (P-N-D-A-B), MQTT, Edge বনাম Cloud কম্পিউটিং এবং IoT-এর ব্যবহার।',
+    visualKey: 'iot-architecture-lab',
+    questions: iotCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'আইওটি ডিভাইস এবং সেন্সরসমূহ',
+    englishTitle: 'IoT Devices & Sensors',
+    summary:
+      'বিভিন্ন ধরনের সেন্সর, সেন্সর বনাম অ্যাকচুয়েটর, ডাটা সংগ্রহে সেন্সর প্রযুক্তি, পরিধানযোগ্য ও Innovative IoT ডিভাইস।',
+    visualKey: 'iot-sensor-lab',
+    questions: iotCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'রাস্পবেরি পাই ও আরডুইনো',
+    englishTitle: 'Raspberry Pi & Arduino',
+    summary:
+      'Arduino ও Raspberry Pi পরিচিতি, Pi-এর বৈশিষ্ট্য ও ৪০-পিন GPIO, UART, Arduino আর্কিটেকচার এবং Pi-এর সাথে সেন্সর ইন্টারফেসিং।',
+    visualKey: 'rpi-arduino-lab',
+    questions: iotCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'ম্যানুফ্যাকচারিং-এ আইআইওটি',
+    englishTitle: 'IIoT in Manufacturing',
+    summary:
+      'স্মার্ট ম্যানুফ্যাকচারিং ও স্মার্ট ফ্যাক্টরি, ইন্ডাস্ট্রি 4.0-এর উপাদান, প্রেডিকটিভ মেইনটেন্যান্স, IIoT-এর চ্যালেঞ্জ এবং IoT/IIoT ল্যান্ডস্কেপ।',
+    visualKey: 'iiot-factory-lab',
+    questions: iotCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'কৃষিক্ষেত্রে আইওটি',
+    englishTitle: 'IoT in Agriculture',
+    summary:
+      'যথার্থ চাষ (Precision farming), GIS ও GPS, ফসল ব্যবস্থাপনায় IoT-এর ব্যবহার এবং স্মার্ট এগ্রিকালচারের অসুবিধা।',
+    visualKey: 'smart-agri-lab',
+    questions: iotCh5Questions,
+  },
+];
+
 async function seedSubjectChaptersAndQuestions(
   subjectId: mongoose.Types.ObjectId,
   chaptersSeed: ChapterSeedItem[],
@@ -548,14 +602,16 @@ async function runSeed() {
     const dbmsSubjectId = subjectMap.get('database-management-system');
     const microcontrollerSubjectId = subjectMap.get('microcontroller');
     const industrialSubjectId = subjectMap.get('industrial-management');
+    const sensorIotSubjectId = subjectMap.get('sensor-and-iot-system');
     if (
       !networkingSubjectId ||
       !dbmsSubjectId ||
       !microcontrollerSubjectId ||
-      !industrialSubjectId
+      !industrialSubjectId ||
+      !sensorIotSubjectId
     ) {
       throw new Error(
-        'Failed to upsert Computer Networking, DBMS, Microcontroller, or Industrial Management subject',
+        'Failed to upsert Computer Networking, DBMS, Microcontroller, Industrial Management, or Sensor & IoT subject',
       );
     }
 
@@ -581,6 +637,7 @@ async function runSeed() {
     await seedSubjectChaptersAndQuestions(dbmsSubjectId, dbmsChaptersSeed);
     await seedSubjectChaptersAndQuestions(microcontrollerSubjectId, microcontrollerChaptersSeed);
     await seedSubjectChaptersAndQuestions(industrialSubjectId, industrialChaptersSeed);
+    await seedSubjectChaptersAndQuestions(sensorIotSubjectId, sensorIotChaptersSeed);
 
     const logSubjectCounts = async (label: string, sId: mongoose.Types.ObjectId) => {
       const total = await Question.countDocuments({ subjectId: sId });
@@ -599,6 +656,7 @@ async function runSeed() {
     await logSubjectCounts('Database Management System (28561)', dbmsSubjectId);
     await logSubjectCounts('Microcontroller (28564)', microcontrollerSubjectId);
     await logSubjectCounts('Industrial Management (25852)', industrialSubjectId);
+    await logSubjectCounts('Sensor & IoT System (28563)', sensorIotSubjectId);
     console.log(`- Total DB Questions: ${await Question.countDocuments()}`);
   } catch (err) {
     console.error('Seed failed:', err);
