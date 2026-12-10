@@ -437,6 +437,8 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
     summary:
       'IoT-এর সংজ্ঞা ও কার্যপদ্ধতি, ৫টি আর্কিটেকচার লেয়ার (P-N-D-A-B), MQTT, Edge বনাম Cloud কম্পিউটিং এবং IoT-এর ব্যবহার।',
     visualKey: 'iot-architecture-lab',
+    audioUrl: '/uploads/media/sensor-iot/audio/chapter_1.m4a',
+    mediaNote: 'সহজ বাংলায় পুরো অধ্যায়',
     questions: iotCh1Questions,
   },
   {
@@ -446,6 +448,8 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
     summary:
       'বিভিন্ন ধরনের সেন্সর, সেন্সর বনাম অ্যাকচুয়েটর, ডাটা সংগ্রহে সেন্সর প্রযুক্তি, পরিধানযোগ্য ও Innovative IoT ডিভাইস।',
     visualKey: 'iot-sensor-lab',
+    audioUrl: '/uploads/media/sensor-iot/audio/chapter_2.m4a',
+    mediaNote: 'সহজ বাংলায় পুরো অধ্যায়',
     questions: iotCh2Questions,
   },
   {
@@ -455,6 +459,8 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
     summary:
       'Arduino ও Raspberry Pi পরিচিতি, Pi-এর বৈশিষ্ট্য ও ৪০-পিন GPIO, UART, Arduino আর্কিটেকচার এবং Pi-এর সাথে সেন্সর ইন্টারফেসিং।',
     visualKey: 'rpi-arduino-lab',
+    audioUrl: '/uploads/media/sensor-iot/audio/chapter_3.m4a',
+    mediaNote: 'সহজ বাংলায় পুরো অধ্যায়',
     questions: iotCh3Questions,
   },
   {
@@ -464,6 +470,8 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
     summary:
       'স্মার্ট ম্যানুফ্যাকচারিং ও স্মার্ট ফ্যাক্টরি, ইন্ডাস্ট্রি 4.0-এর উপাদান, প্রেডিকটিভ মেইনটেন্যান্স, IIoT-এর চ্যালেঞ্জ এবং IoT/IIoT ল্যান্ডস্কেপ।',
     visualKey: 'iiot-factory-lab',
+    audioUrl: '/uploads/media/sensor-iot/audio/chapter_4.m4a',
+    mediaNote: 'সহজ বাংলায় পুরো অধ্যায়',
     questions: iotCh4Questions,
   },
   {
@@ -473,6 +481,8 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
     summary:
       'যথার্থ চাষ (Precision farming), GIS ও GPS, ফসল ব্যবস্থাপনায় IoT-এর ব্যবহার এবং স্মার্ট এগ্রিকালচারের অসুবিধা।',
     visualKey: 'smart-agri-lab',
+    audioUrl: '/uploads/media/sensor-iot/audio/chapter_5.m4a',
+    mediaNote: 'সহজ বাংলায় পুরো অধ্যায়',
     questions: iotCh5Questions,
   },
 ];
