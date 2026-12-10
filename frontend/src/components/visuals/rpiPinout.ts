@@ -1,4 +1,4 @@
-// Raspberry Pi 40-pin GPIO header (matches the book figure on page 67).
+// Raspberry Pi 40-pin GPIO header (matches e-book figure 3.6, page 60).
 export type TPinKind = 'power3' | 'power5' | 'ground' | 'i2c' | 'spi' | 'uart' | 'pwm' | 'gpio' | 'eeprom';
 
 export interface IRpiPin {
