@@ -106,7 +106,7 @@ export const iotCh3Questions: SeedQuestionItem[] = [
       'I2C: GPIO 2/3 · UART: GPIO 14/15 · SPI: GPIO 9/10/11',
     ],
     isImportant: true,
-    pageRef: 'পৃষ্ঠা ৬৭',
+    pageRef: 'ই-বুক পৃষ্ঠা ৬০ · ৩.৩ নং অনুচ্ছেদ · চিত্র ৩.৬',
     order: 6,
   },
   {

@@ -306,8 +306,8 @@ export function TextbookDiagram({ diagramKey }: { diagramKey?: string }) {
     return (
       <div className="figure-frame rounded-xl border border-border bg-background p-4 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র · Raspberry Pi ৪০-পিন GPIO হেডার</p>
-          <span className="text-[12.5px] text-muted-foreground">বইয়ের ৩.৩ নং অনুচ্ছেদের চিত্র অনুযায়ী</span>
+          <p className="text-[15px] font-bold text-accent">বইয়ের চিত্র ৩.৬ · Raspberry Pi-এর ৪০-পিন GPIO</p>
+          <span className="text-[12.5px] text-muted-foreground">ই-বুক পৃষ্ঠা ৬০ · ৩.৩ নং অনুচ্ছেদ</span>
         </div>
         <div className="overflow-x-auto">
           <svg viewBox="0 0 560 520" className="w-full max-w-xl mx-auto" role="img" aria-label="Raspberry Pi 40-pin GPIO pinout">
