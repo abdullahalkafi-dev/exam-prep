@@ -13,6 +13,7 @@ import {
   Search,
   Video,
 } from 'lucide-react';
+import { OfflineUnavailable } from '@/components/offline/OfflineUnavailable';
 import { QuestionCard } from '@/components/study/QuestionCard';
 import { VisualLabSwitch } from '@/components/visuals/VisualLabSwitch';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +22,10 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/context/AppContext';
-import { apiFetch, resolveBackendUrl } from '@/lib/api';
+import { apiFetch, isOfflineError, resolveBackendUrl } from '@/lib/api';
+import { applyQueuedMarks, queueProgressMark } from '@/lib/offline/progressQueue';
+import { useOfflineState } from '@/lib/offline/store';
+import { useIsOnline } from '@/lib/offline/useNetworkStatus';
 import { toBanglaDigits } from '@/lib/utils';
 import {
   IChapter,
@@ -49,6 +53,9 @@ export default function ChapterStudyPage() {
   const [data, setData] = useState<ChapterPageResponse | null>(null);
   const [progressMap, setProgressMap] = useState<Record<string, TProgressStatus>>({});
   const [loading, setLoading] = useState(true);
+  const [offlineMiss, setOfflineMiss] = useState(false);
+  const isOnline = useIsOnline();
+  const { registry } = useOfflineState();
 
   // Filters
   const [categoryFilter, setCategoryFilter] = useState<'all' | TQuestionCategory>('all');
@@ -77,6 +84,7 @@ export default function ChapterStudyPage() {
         `/chapters/subject/${slug}/${chapterNumber}`,
       );
       setData(res);
+      setOfflineMiss(false);
 
       if (user) {
         try {
@@ -87,14 +95,20 @@ export default function ChapterStudyPage() {
           progList.forEach((p) => {
             nextMap[p.questionId] = p.status;
           });
-          setProgressMap(nextMap);
+          // Marks made offline that are not synced yet win over saved data.
+          setProgressMap(applyQueuedMarks(nextMap, user._id));
         } catch {
-          // Ignore progress fetch error
+          // Progress not available (e.g. offline and never saved): show queued marks only.
+          setProgressMap(applyQueuedMarks({}, user._id));
         }
       } else {
         setProgressMap({});
       }
     } catch (err) {
+      if (isOfflineError(err)) {
+        setOfflineMiss(true);
+        return;
+      }
       notify(err instanceof Error ? err.message : 'অধ্যায় লোড করা যায়নি');
     } finally {
       setLoading(false);
@@ -140,6 +154,12 @@ export default function ChapterStudyPage() {
         body: JSON.stringify({ status: nextStatus }),
       });
     } catch (err) {
+      // No internet: keep the mark on this device and sync it later.
+      if (user && isOfflineError(err)) {
+        queueProgressMark(questionId, nextStatus, user._id);
+        notify('অফলাইনে মার্ক রাখা হলো — ইন্টারনেট ফিরলে নিজে থেকেই সেভ হবে');
+        return;
+      }
       notify(err instanceof Error ? err.message : 'অগ্রগতি সেভ করা যায়নি');
     }
   };
@@ -267,6 +287,10 @@ export default function ChapterStudyPage() {
     );
   }
 
+  if (!data && offlineMiss) {
+    return <OfflineUnavailable backHref={`/subject/${slug}`} backLabel="বিষয় পেজে ফিরুন" />;
+  }
+
   if (!data) {
     return (
       <div className="rounded-xl border border-border bg-card p-8 text-center">
@@ -284,6 +308,10 @@ export default function ChapterStudyPage() {
   const prevChapter = currentIdx > 0 ? chaptersNav[currentIdx - 1] : null;
   const nextChapter =
     currentIdx >= 0 && currentIdx < chaptersNav.length - 1 ? chaptersNav[currentIdx + 1] : null;
+
+  const audioSavedOffline = Boolean(
+    chapter.audioUrl && registry.subjects[subject.slug]?.audio.includes(resolveBackendUrl(chapter.audioUrl)),
+  );
 
   const smallCount = questions.filter((q) => q.category === 'small').length;
   const mediumCount = questions.filter((q) => q.category === 'medium').length;
@@ -377,6 +405,11 @@ export default function ChapterStudyPage() {
                   src={resolveBackendUrl(chapter.audioUrl)}
                   className="w-full"
                 />
+                {!isOnline && !audioSavedOffline && (
+                  <p className="text-[13px] text-muted-foreground">
+                    অফলাইনে এই অডিও শোনা যাবে না। নেট থাকলে বিষয় পেজ থেকে “অডিও যোগ করুন” চেপে ডাউনলোড করে রাখো।
+                  </p>
+                )}
               </div>
             )}
 
@@ -392,6 +425,9 @@ export default function ChapterStudyPage() {
                   src={resolveBackendUrl(chapter.videoUrl)}
                   className="w-full max-h-64 rounded-lg bg-black"
                 />
+                {!isOnline && (
+                  <p className="text-[13px] text-muted-foreground">ভিডিও শুধু ইন্টারনেট থাকলে চলে।</p>
+                )}
               </div>
             )}
           </div>

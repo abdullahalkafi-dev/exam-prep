@@ -12,6 +12,8 @@ import {
   Plus,
   Video,
 } from 'lucide-react';
+import { OfflineUnavailable } from '@/components/offline/OfflineUnavailable';
+import { SubjectOfflineControl } from '@/components/offline/SubjectOfflineControl';
 import { NotesSection } from '@/components/study/NotesSection';
 import { PracticalsSection } from '@/components/study/PracticalsSection';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +22,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/context/AppContext';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, isOfflineError } from '@/lib/api';
 import { toBanglaDigits } from '@/lib/utils';
 import { IChapter, INote, IPractical, ISemester, ISubject } from '@/types';
 
@@ -37,6 +39,7 @@ export default function SubjectPage() {
   const [notes, setNotes] = useState<INote[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TSubjectTab>('chapters');
+  const [offlineMiss, setOfflineMiss] = useState(false);
 
   const [createChOpen, setCreateChOpen] = useState(false);
   const [chNumber, setChNumber] = useState('1');
@@ -58,7 +61,12 @@ export default function SubjectPage() {
       setPracticals(pracData);
       setNotes(noteData);
       setChNumber(String(chData.length + 1));
+      setOfflineMiss(false);
     } catch (err) {
+      if (isOfflineError(err)) {
+        setOfflineMiss(true);
+        return;
+      }
       notify(err instanceof Error ? err.message : 'তথ্য লোড করা যায়নি');
     } finally {
       setLoading(false);
@@ -106,6 +114,10 @@ export default function SubjectPage() {
         <Skeleton className="h-64" />
       </div>
     );
+  }
+
+  if (!subject && offlineMiss) {
+    return <OfflineUnavailable backHref="/semester/6th-semester" backLabel="সব বিষয়" />;
   }
 
   if (!subject) {
@@ -200,6 +212,16 @@ export default function SubjectPage() {
           </button>
         </div>
       </div>
+
+      {/* Offline download for this subject */}
+      {chapters.length > 0 && (
+        <SubjectOfflineControl
+          slug={subject.slug}
+          name={subject.name}
+          audioPaths={chapters.map((c) => c.audioUrl || '')}
+          className="reading-hide"
+        />
+      )}
 
       {/* Tab Content: Chapters */}
       {activeTab === 'chapters' && (

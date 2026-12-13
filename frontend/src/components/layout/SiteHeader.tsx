@@ -5,6 +5,8 @@ import Link from 'next/link';
 import {
   BookOpen,
   ChevronDown,
+  CloudDownload,
+  CloudOff,
   LogIn,
   LogOut,
   Menu,
@@ -18,8 +20,10 @@ import { BrandLogo } from '@/components/layout/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useIsOnline } from '@/lib/offline/useNetworkStatus';
 
 export function SiteHeader() {
+  const isOnline = useIsOnline();
   const {
     user,
     isSuperAdmin,
@@ -116,6 +120,21 @@ export function SiteHeader() {
                   {readingMode ? 'স্বাভাবিক ভিউ' : 'ক্লিন রিডিং'}
                 </span>
               </button>
+
+              {/* Offline downloads (All sizes) */}
+              <Link
+                href="/downloads"
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 transition ${
+                  isOnline
+                    ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                    : 'border-[#f6c64f]/60 bg-[#f6c64f]/20 text-[#f6c64f]'
+                }`}
+                title={isOnline ? 'অফলাইন ডাউনলোড' : 'অফলাইন মোড — ডাউনলোড করা বিষয়'}
+                aria-label="অফলাইন ডাউনলোড"
+              >
+                {isOnline ? <CloudDownload className="h-4 w-4" /> : <CloudOff className="h-4 w-4" />}
+                <span className="hidden lg:inline">অফলাইন</span>
+              </Link>
 
               {/* Theme Toggle (All sizes) */}
               <button

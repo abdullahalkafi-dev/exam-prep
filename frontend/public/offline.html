@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1f2659" />
+  <title>অফলাইন — ExamPrep</title>
+  <!--
+    Shown by the service worker when there is no internet and the requested
+    page was never saved. Self-contained on purpose (no build files, no web
+    fonts) so it always works. Lists the subjects saved on this device.
+  -->
+  <style>
+    :root { --bg:#f6f1e7; --card:#fffdf9; --ink:#1d1b16; --muted:#6b6457; --line:#e3dac8; --head:#1f2659; --teal:#0f8a7e; --gold:#f6c64f; --accent:#b3322b; }
+    html.dark { --bg:#131210; --card:#181613; --ink:#ece6da; --muted:#a59e90; --line:#2e2a24; --head:#151b3d; --teal:#2dd4bf; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans Bengali","Hind Siliguri","Noto Serif Bengali",system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; }
+    header { background:var(--head); color:#f5efe2; padding:14px 18px; border-bottom:2px dashed rgba(246,198,79,.45); font-weight:700; display:flex; align-items:center; gap:10px; }
+    header img { width:30px; height:30px; }
+    main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+    h1 { font-size:1.6rem; margin:.2rem 0 .4rem; }
+    p { margin:.3rem 0; }
+    .muted { color:var(--muted); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    a.btn, button.btn { display:inline-block; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:8px 14px; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+    .btn.primary { background:var(--head); color:#fff; border-color:var(--head); }
+    ul { list-style:none; padding:0; margin:0; }
+    li.subject { border-top:1px solid var(--line); padding:12px 0; }
+    li.subject:first-child { border-top:0; }
+    .subject a.title { color:var(--ink); font-weight:700; font-size:1.1rem; text-decoration:none; }
+    .chapters { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .chapters a { border:1px solid var(--line); border-radius:8px; padding:3px 10px; color:var(--teal); text-decoration:none; font-weight:600; font-size:.95rem; }
+    .badge { display:inline-block; font-size:.8rem; color:var(--accent); font-weight:700; }
+  </style>
+  <script>
+    try { if (localStorage.getItem('examprep_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+</head>
+<body>
+  <header>
+    <img src="/icons/icon-192.png" alt="" />
+    <span>ExamPrep</span>
+  </header>
+  <main>
+    <div class="card">
+      <h1>📴 ইন্টারনেট সংযোগ নেই</h1>
+      <p>যে পেজটি খুলতে চাইছ, সেটি এখনো অফলাইনের জন্য ডাউনলোড করা হয়নি।</p>
+      <p class="muted">নিচের ডাউনলোড করা বিষয়গুলো এখনই পড়া যাবে। নেট ফিরলে পেজটি নিজে থেকে আবার চেষ্টা করবে।</p>
+      <div class="row">
+        <button class="btn primary" type="button" onclick="location.reload()">আবার চেষ্টা</button>
+        <a class="btn" href="/">হোম</a>
+        <a class="btn" href="/downloads">অফলাইন ডাউনলোড</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.2rem">এই ফোনে ডাউনলোড করা বিষয়</h2>
+      <ul id="list"><li class="muted">কোনো বিষয় ডাউনলোড করা নেই।</li></ul>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var bn = function (n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
+      var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var reg = null;
+      try { reg = JSON.parse(localStorage.getItem('examprep_offline_registry') || 'null'); } catch (e) {}
+      var subjects = reg && reg.subjects ? Object.keys(reg.subjects).map(function (k) { return reg.subjects[k]; }) : [];
+      if (subjects.length) {
+        var html = subjects.map(function (s) {
+          var chapters = (s.pages || [])
+            .map(function (p) { var m = /\/chapter\/(\d+)$/.exec(p); return m ? Number(m[1]) : null; })
+            .filter(function (n) { return n !== null; })
+            .sort(function (a, b) { return a - b; });
+          var links = chapters.map(function (n) {
+            return '<a href="/subject/' + encodeURIComponent(s.slug) + '/chapter/' + n + '">অধ্যায় ' + bn(n) + '</a>';
+          }).join('');
+          return '<li class="subject"><a class="title" href="/subject/' + encodeURIComponent(s.slug) + '">' + esc(s.name) + '</a>' +
+            (s.status === 'missing' ? ' <span class="badge">ফোন থেকে মুছে গেছে</span>' : '') +
+            '<div class="muted">' + esc(s.englishName || '') + ' · ' + esc(s.code || '') + '</div>' +
+            (links ? '<div class="chapters">' + links + '</div>' : '') + '</li>';
+        }).join('');
+        document.getElementById('list').innerHTML = html;
+      }
+      window.addEventListener('online', function () { location.reload(); });
+    })();
+  </script>
+</body>
+</html>

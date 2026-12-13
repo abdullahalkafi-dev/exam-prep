@@ -1,7 +1,14 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiFetch, setStoredToken } from '@/lib/api';
+import { apiFetch, isOfflineError, setStoredToken } from '@/lib/api';
+import { OFFLINE_STORAGE_KEYS } from '@/lib/offline/constants';
+import { clearUserOfflineData } from '@/lib/offline/downloads';
+import {
+  clearProgressQueue,
+  flushProgressQueue,
+  pendingProgressCount,
+} from '@/lib/offline/progressQueue';
 import { IAuthUser } from '@/types';
 
 export type TBanglaFontKey = 'noto-serif' | 'hind-siliguri' | 'noto-sans';
@@ -24,6 +31,25 @@ interface IAppContextValue {
 }
 
 const AppContext = createContext<IAppContextValue | undefined>(undefined);
+
+/** Remember who is logged in so the app still knows it offline. */
+function readCachedUser(): IAuthUser | null {
+  try {
+    const raw = localStorage.getItem(OFFLINE_STORAGE_KEYS.userCache);
+    return raw ? (JSON.parse(raw) as IAuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: IAuthUser | null) {
+  try {
+    if (user) localStorage.setItem(OFFLINE_STORAGE_KEYS.userCache, JSON.stringify(user));
+    else localStorage.removeItem(OFFLINE_STORAGE_KEYS.userCache);
+  } catch {
+    // Storage blocked: nothing to remember.
+  }
+}
 
 const FONT_CSS_VARS: Record<TBanglaFontKey, string> = {
   'noto-serif': 'var(--font-noto-serif-bengali), serif',
@@ -65,9 +91,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const res = await apiFetch<{ user: IAuthUser | null }>('/auth/me');
-        if (active) setUser(res.user);
-      } catch {
-        if (active) setUser(null);
+        if (active) {
+          setUser(res.user);
+          writeCachedUser(res.user);
+        }
+      } catch (err) {
+        // Offline with no saved answer: keep the last known login (the token
+        // is still stored), so progress marks can be queued for that user.
+        if (active) setUser(isOfflineError(err) ? readCachedUser() : null);
       } finally {
         if (active) setAuthLoading(false);
       }
@@ -107,10 +138,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     setStoredToken(data.token);
     setUser(data.user);
+    writeCachedUser(data.user);
+    await clearUserOfflineData(); // drop the previous user's saved login/progress
     return data.user;
   }, []);
 
   const logout = useCallback(async () => {
+    // Send marks made offline first; warn before throwing unsynced ones away.
+    if (user) {
+      try {
+        await flushProgressQueue(user._id);
+      } catch {
+        // Whatever is left is counted below.
+      }
+      const pending = pendingProgressCount(user._id);
+      if (
+        pending > 0 &&
+        !window.confirm(
+          `অফলাইনে দেওয়া ${pending}টি অগ্রগতি মার্ক এখনো সার্ভারে যায়নি। লগআউট করলে এগুলো মুছে যাবে। তবুও লগআউট করবে?`,
+        )
+      ) {
+        return;
+      }
+    }
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
@@ -118,8 +168,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     setStoredToken(null);
     setUser(null);
+    writeCachedUser(null);
+    clearProgressQueue();
+    await clearUserOfflineData();
     notify('লগআউট সম্পন্ন হয়েছে');
-  }, [notify]);
+  }, [notify, user]);
 
   return (
     <AppContext.Provider
