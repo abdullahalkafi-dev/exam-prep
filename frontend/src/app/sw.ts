@@ -20,7 +20,6 @@
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { Serwist } from 'serwist';
 import {
-  HEADER_DOWNLOAD,
   HEADER_FROM_CACHE,
   HEADER_OFFLINE_MISS,
   META_PAGES_VERSION_KEY,
@@ -60,8 +59,27 @@ const RSC_TIMEOUT_MS = 6000;
 
 const MATCH_OPTS: CacheQueryOptions = { ignoreVary: true };
 
+/**
+ * Origins that serve the API and /uploads. In production the site may run on
+ * one domain (examprep.joura.info) while the API is configured on another
+ * (exam.joura.info), so both the site's own origin and the configured ones
+ * count. The NEXT_PUBLIC_* values are inlined at build time.
+ */
+const BACKEND_ORIGINS = new Set<string>([self.location.origin]);
+for (const raw of [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_BACKEND_ORIGIN]) {
+  try {
+    if (raw) BACKEND_ORIGINS.add(new URL(raw, self.location.origin).origin);
+  } catch {
+    // Not a URL: ignore.
+  }
+}
+
+/**
+ * The in-app downloader asks for fresh data with `cache: 'reload'` (a custom
+ * header would need a CORS preflight on a cross-origin API).
+ */
 function isDownloadRequest(request: Request): boolean {
-  return request.headers.get(HEADER_DOWNLOAD) === '1';
+  return request.cache === 'reload';
 }
 
 // ---------------------------------------------------------------------------
@@ -70,6 +88,10 @@ function isDownloadRequest(request: Request): boolean {
 
 function isSameOrigin(url: URL): boolean {
   return url.origin === self.location.origin;
+}
+
+function isBackend(url: URL): boolean {
+  return BACKEND_ORIGINS.has(url.origin);
 }
 
 function isOffline(): boolean {
@@ -442,11 +464,11 @@ const serwist = new Serwist({
       handler: ({ request, url, event }) => handlePage(request, url, event),
     },
     {
-      matcher: ({ url }) => isSameOrigin(url) && url.pathname.startsWith('/api/'),
+      matcher: ({ url }) => isBackend(url) && url.pathname.startsWith('/api/'),
       handler: ({ request, event }) => handleApi(request, event),
     },
     {
-      matcher: ({ url }) => isSameOrigin(url) && url.pathname.startsWith('/uploads/'),
+      matcher: ({ url }) => isBackend(url) && url.pathname.startsWith('/uploads/'),
       handler: ({ request, url }) => handleUploads(request, url),
     },
     {

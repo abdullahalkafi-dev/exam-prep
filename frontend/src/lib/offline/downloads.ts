@@ -16,7 +16,7 @@
  */
 import { API_BASE_URL, getStoredToken, resolveBackendUrl } from '@/lib/api';
 import type { IChapter, IPractical, IQuestion, ISemester, ISubject } from '@/types';
-import { HEADER_DOWNLOAD, OFFLINE_CACHES, OFFLINE_STORAGE_KEYS, extractStaticAssetPaths, pageCacheKey } from './constants';
+import { OFFLINE_CACHES, OFFLINE_STORAGE_KEYS, extractStaticAssetPaths, pageCacheKey } from './constants';
 import {
   IOfflineSubjectRecord,
   deleteRecord,
@@ -106,10 +106,6 @@ function isOnlineNow(): boolean {
   return navigator.onLine !== false;
 }
 
-function controlledBySw(): boolean {
-  return typeof navigator !== 'undefined' && Boolean(navigator.serviceWorker?.controller);
-}
-
 function absolute(path: string): string {
   return new URL(path, window.location.origin).toString();
 }
@@ -143,9 +139,9 @@ async function fetchApi<T>(ctx: IDownloadCtx, path: string): Promise<T> {
   const headers = new Headers({ 'Content-Type': 'application/json' });
   const token = getStoredToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (controlledBySw()) headers.set(HEADER_DOWNLOAD, '1');
-
-  const res = await fetch(url, { headers, credentials: 'include', cache: 'no-store', signal: ctx.signal });
+  // `reload` skips the HTTP cache and tells our service worker to go to the
+  // network instead of answering with an older saved copy.
+  const res = await fetch(url, { headers, credentials: 'include', cache: 'reload', signal: ctx.signal });
   const text = await res.text();
   let json: { success?: boolean; data?: T; message?: string } | null = null;
   try {
@@ -164,7 +160,6 @@ async function fetchApi<T>(ctx: IDownloadCtx, path: string): Promise<T> {
 async function fetchPage(ctx: IDownloadCtx, path: string): Promise<string> {
   const key = pageCacheKey(path, window.location.origin);
   const headers = new Headers({ Accept: 'text/html' });
-  if (controlledBySw()) headers.set(HEADER_DOWNLOAD, '1');
   const res = await fetch(key, { headers, credentials: 'same-origin', cache: 'no-store', signal: ctx.signal });
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) {
     throw new OfflineDownloadError(`পেজ ডাউনলোড করা যায়নি: ${path} (${res.status})`);

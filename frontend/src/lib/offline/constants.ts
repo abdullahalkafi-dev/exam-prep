@@ -40,9 +40,6 @@ export const HEADER_FROM_CACHE = 'X-Examprep-From-Cache';
 /** Response header set on the synthetic 503 JSON reply ("not downloaded"). */
 export const HEADER_OFFLINE_MISS = 'X-Examprep-Offline-Miss';
 
-/** Request header set by the in-app downloader: SW must use the network, not a saved copy. */
-export const HEADER_DOWNLOAD = 'X-Examprep-Download';
-
 /** Messages exchanged between pages and the service worker. */
 export const SW_MESSAGES = {
   /** Page → SW: make sure saved pages match the current build. */
