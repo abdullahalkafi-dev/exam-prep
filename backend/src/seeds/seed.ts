@@ -21,6 +21,12 @@ import { imCh7Questions } from './data/industrial-ch7.js';
 import { imCh8Questions } from './data/industrial-ch8.js';
 import { imCh9Questions } from './data/industrial-ch9.js';
 import { imCh10Questions } from './data/industrial-ch10.js';
+import { mktCh1Questions } from './data/marketing-ch1.js';
+import { mktCh2Questions } from './data/marketing-ch2.js';
+import { mktCh3Questions } from './data/marketing-ch3.js';
+import { mktCh4Questions } from './data/marketing-ch4.js';
+import { mktCh5Questions } from './data/marketing-ch5.js';
+import { mktCh6Questions } from './data/marketing-ch6.js';
 import { mcCh1Questions } from './data/microcontroller-ch1.js';
 import { mcCh2Questions } from './data/microcontroller-ch2.js';
 import { mcCh3Questions } from './data/microcontroller-ch3.js';
@@ -123,7 +129,7 @@ const subjectsSeed = [
     theoryCredits: 2,
     practicalCredits: 0,
     description: 'মার্কেটিংয়ের মৌলিক নীতিমালা, বাজার বিশ্লেষণ ও কৌশল।',
-    hasContent: false,
+    hasContent: true,
     order: 7,
   },
   {
@@ -146,7 +152,7 @@ interface ChapterSeedItem {
   title: string;
   englishTitle: string;
   summary: string;
-  visualKey: string;
+  visualKey?: string;
   audioUrl?: string;
   videoUrl?: string;
   mediaNote?: string;
@@ -487,6 +493,57 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
   },
 ];
 
+const marketingChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'বাজারজাতকরণ পরিচিতি',
+    englishTitle: 'Introduction to Marketing',
+    summary:
+      'বাজারজাতকরণের সংজ্ঞা, কার্যাবলি, বৈশিষ্ট্য, বিক্রয়ের সাথে পার্থক্য এবং পোশাকশিল্পে গুরুত্ব।',
+    questions: mktCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'বাজারজাতকরণের তত্ত্ব ও কৌশল',
+    englishTitle: 'Marketing Concepts & Strategies',
+    summary:
+      'প্রয়োজন-অভাব-চাহিদা, ক্রেতা ভ্যালু ও সন্তুষ্টি, মার্কেটিং মিশ্রণ (4P, 4C, 7P) এবং SWOT।',
+    questions: mktCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'বাজারজাতকরণ পরিবেশ ও আন্তর্জাতিক বাজারজাতকরণ',
+    englishTitle: 'Marketing Environment & International Marketing',
+    summary:
+      'ব্যষ্টিক ও সামষ্টিক পরিবেশ এবং আন্তর্জাতিক বাজারে প্রবেশ।',
+    questions: mktCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'পণ্য ও সেবা বাজারজাতকরণ',
+    englishTitle: 'Product & Service Marketing',
+    summary:
+      'পণ্য ও সেবার বৈশিষ্ট্য ও পার্থক্য, বাট্টা এবং পণ্যের জীবনচক্র।',
+    questions: mktCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'বণ্টন কৌশল',
+    englishTitle: 'Distribution Strategy',
+    summary:
+      'বণ্টন প্রণালি, পাইকারি ও খুচরা ব্যবসায়, প্যাকেজিং এবং প্রণালি নির্বাচন।',
+    questions: mktCh5Questions,
+  },
+  {
+    chapterNumber: 6,
+    title: 'বিভক্তিকরণ, লক্ষ্যায়ন ও অবস্থান গ্রহণ',
+    englishTitle: 'Segmentation, Targeting & Positioning',
+    summary:
+      'বাজার বিভক্তিকরণের ভিত্তি, পজিশনিং ও রিপজিশনিং।',
+    questions: mktCh6Questions,
+  },
+];
+
 async function seedSubjectChaptersAndQuestions(
   subjectId: mongoose.Types.ObjectId,
   chaptersSeed: ChapterSeedItem[],
@@ -611,6 +668,7 @@ async function runSeed() {
     const networkingSubjectId = subjectMap.get('computer-networking');
     const dbmsSubjectId = subjectMap.get('database-management-system');
     const microcontrollerSubjectId = subjectMap.get('microcontroller');
+    const marketingSubjectId = subjectMap.get('principle-of-marketing');
     const industrialSubjectId = subjectMap.get('industrial-management');
     const sensorIotSubjectId = subjectMap.get('sensor-and-iot-system');
     if (
@@ -618,10 +676,11 @@ async function runSeed() {
       !dbmsSubjectId ||
       !microcontrollerSubjectId ||
       !industrialSubjectId ||
-      !sensorIotSubjectId
+      !sensorIotSubjectId ||
+      !marketingSubjectId
     ) {
       throw new Error(
-        'Failed to upsert Computer Networking, DBMS, Microcontroller, Industrial Management, or Sensor & IoT subject',
+        'Failed to upsert Computer Networking, DBMS, Microcontroller, Industrial Management, Sensor & IoT, or Marketing subject',
       );
     }
 
@@ -649,6 +708,8 @@ async function runSeed() {
     await seedSubjectChaptersAndQuestions(industrialSubjectId, industrialChaptersSeed);
     await seedSubjectChaptersAndQuestions(sensorIotSubjectId, sensorIotChaptersSeed);
 
+    await seedSubjectChaptersAndQuestions(marketingSubjectId, marketingChaptersSeed);
+
     const logSubjectCounts = async (label: string, sId: mongoose.Types.ObjectId) => {
       const total = await Question.countDocuments({ subjectId: sId });
       const small = await Question.countDocuments({ subjectId: sId, category: 'small' });
@@ -667,6 +728,7 @@ async function runSeed() {
     await logSubjectCounts('Microcontroller (28564)', microcontrollerSubjectId);
     await logSubjectCounts('Industrial Management (25852)', industrialSubjectId);
     await logSubjectCounts('Sensor & IoT System (28563)', sensorIotSubjectId);
+    await logSubjectCounts('Principle of Marketing (25851)', marketingSubjectId);
     console.log(`- Total DB Questions: ${await Question.countDocuments()}`);
   } catch (err) {
     console.error('Seed failed:', err);
