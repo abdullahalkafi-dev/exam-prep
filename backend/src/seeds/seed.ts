@@ -21,6 +21,11 @@ import { imCh7Questions } from './data/industrial-ch7.js';
 import { imCh8Questions } from './data/industrial-ch8.js';
 import { imCh9Questions } from './data/industrial-ch9.js';
 import { imCh10Questions } from './data/industrial-ch10.js';
+import { survCh1Questions } from './data/surveillance-ch1.js';
+import { survCh2Questions } from './data/surveillance-ch2.js';
+import { survCh3Questions } from './data/surveillance-ch3.js';
+import { survCh4Questions } from './data/surveillance-ch4.js';
+import { survCh5Questions } from './data/surveillance-ch5.js';
 import { mktCh1Questions } from './data/marketing-ch1.js';
 import { mktCh2Questions } from './data/marketing-ch2.js';
 import { mktCh3Questions } from './data/marketing-ch3.js';
@@ -105,7 +110,7 @@ const subjectsSeed = [
     theoryCredits: 2,
     practicalCredits: 2,
     description: 'সিসিটিভি, অ্যাক্সেস কন্ট্রোল এবং আধুনিক নিরাপত্তা ব্যবস্থা।',
-    hasContent: false,
+    hasContent: true,
     order: 5,
   },
   {
@@ -493,6 +498,49 @@ const sensorIotChaptersSeed: ChapterSeedItem[] = [
   },
 ];
 
+const surveillanceChaptersSeed: ChapterSeedItem[] = [
+  {
+    chapterNumber: 1,
+    title: 'নজরদারি পরিচিতি',
+    englishTitle: 'Introduction to Surveillance Security',
+    summary:
+      'সার্ভেইল্যান্সের সংজ্ঞা, বৈশিষ্ট্য, সুবিধা-অসুবিধা এবং বায়োমেট্রিক নজরদারি।',
+    questions: survCh1Questions,
+  },
+  {
+    chapterNumber: 2,
+    title: 'ভিডিও নজরদারি',
+    englishTitle: 'Video Surveillance',
+    summary:
+      'সিসিটিভি সিস্টেমের উপাদান, ডিজিটাল ও অ্যানালগ পার্থক্য এবং ভিডিও স্ট্যান্ডার্ড।',
+    questions: survCh2Questions,
+  },
+  {
+    chapterNumber: 3,
+    title: 'ক্যামেরা, লেন্স ও সেন্সর',
+    englishTitle: 'Camera, Lens & Sensor',
+    summary:
+      'আইপি ক্যামেরা, লেন্সের প্রকার, ডিএসপি ও ক্যামেরার অংশ।',
+    questions: survCh3Questions,
+  },
+  {
+    chapterNumber: 4,
+    title: 'ডিভিআর, এনভিআর ইন্টারফেস এবং রিমোট অ্যাক্সেস',
+    englishTitle: 'DVR, NVR Interface & Remote Access',
+    summary:
+      'DVR/NVR, রিমোট অ্যাক্সেস, নোড ও অ্যাটেনডেন্স ডিভাইস।',
+    questions: survCh4Questions,
+  },
+  {
+    chapterNumber: 5,
+    title: 'নজরদারি সিস্টেম ইনস্টলেশন',
+    englishTitle: 'Surveillance System Installation',
+    summary:
+      'ট্রান্সমিশন মিডিয়া, ফাইবার অপটিক, প্রয়োজনীয় সরঞ্জাম ও অ্যাটেনডেন্স ডিভাইস।',
+    questions: survCh5Questions,
+  },
+];
+
 const marketingChaptersSeed: ChapterSeedItem[] = [
   {
     chapterNumber: 1,
@@ -668,6 +716,7 @@ async function runSeed() {
     const networkingSubjectId = subjectMap.get('computer-networking');
     const dbmsSubjectId = subjectMap.get('database-management-system');
     const microcontrollerSubjectId = subjectMap.get('microcontroller');
+    const surveillanceSubjectId = subjectMap.get('surveillance-security');
     const marketingSubjectId = subjectMap.get('principle-of-marketing');
     const industrialSubjectId = subjectMap.get('industrial-management');
     const sensorIotSubjectId = subjectMap.get('sensor-and-iot-system');
@@ -677,10 +726,11 @@ async function runSeed() {
       !microcontrollerSubjectId ||
       !industrialSubjectId ||
       !sensorIotSubjectId ||
-      !marketingSubjectId
+      !marketingSubjectId ||
+      !surveillanceSubjectId
     ) {
       throw new Error(
-        'Failed to upsert Computer Networking, DBMS, Microcontroller, Industrial Management, Sensor & IoT, or Marketing subject',
+        'Failed to upsert Computer Networking, DBMS, Microcontroller, Industrial Management, Sensor & IoT, Marketing, or Surveillance subject',
       );
     }
 
@@ -709,6 +759,7 @@ async function runSeed() {
     await seedSubjectChaptersAndQuestions(sensorIotSubjectId, sensorIotChaptersSeed);
 
     await seedSubjectChaptersAndQuestions(marketingSubjectId, marketingChaptersSeed);
+    await seedSubjectChaptersAndQuestions(surveillanceSubjectId, surveillanceChaptersSeed);
 
     const logSubjectCounts = async (label: string, sId: mongoose.Types.ObjectId) => {
       const total = await Question.countDocuments({ subjectId: sId });
@@ -729,6 +780,7 @@ async function runSeed() {
     await logSubjectCounts('Industrial Management (25852)', industrialSubjectId);
     await logSubjectCounts('Sensor & IoT System (28563)', sensorIotSubjectId);
     await logSubjectCounts('Principle of Marketing (25851)', marketingSubjectId);
+    await logSubjectCounts('Surveillance Security (28565)', surveillanceSubjectId);
     console.log(`- Total DB Questions: ${await Question.countDocuments()}`);
   } catch (err) {
     console.error('Seed failed:', err);
